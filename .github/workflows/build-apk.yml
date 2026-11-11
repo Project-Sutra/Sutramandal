@@ -22,10 +22,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Dependencies & Sync
-        run: |
-          npm install
-          npx cap sync android
+      - name: Install Dependencies
+        run: npm install
 
       - name: Prepare Web Assets for www
         run: |
@@ -37,8 +35,9 @@ jobs:
           cp icon-192.png www/
           cp icon-512.png www/
 
-      - name: Sync Capacitor Android
+      - name: Add Android Platform & Sync
         run: |
+          npx cap add android
           npx cap sync android
 
       - name: Build Debug APK via Gradle
