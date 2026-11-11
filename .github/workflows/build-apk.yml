@@ -16,30 +16,35 @@ jobs:
         with:
           node-version: 22
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
       - name: Install Capacitor & Dependencies
         run: |
-          npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init Sutramandal com.sutralabs.sutramandal --web-dir www
+          npm install
+          npx cap sync android
 
-      - name: Prepare Web Assets for Capacitor
+      - name: Prepare Web Assets for www
         run: |
           mkdir -p www
           cp index.html www/
-          cp manifest.json www/
+          cp manifest.webmanifest www/
           cp sw.js www/
           cp icon.svg www/
           cp icon-192.png www/
           cp icon-512.png www/
 
-      - name: Add Android Platform & Sync
+      - name: Sync Capacitor Android
         run: |
-          npx cap add android
           npx cap sync android
 
       - name: Build Debug APK via Gradle
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
 
       - name: Upload APK Artifact
