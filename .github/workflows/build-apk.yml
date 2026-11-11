@@ -1,0 +1,49 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install Capacitor & Dependencies
+        run: |
+          npm init -y
+          npm i @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init Sutramandal com.sutralabs.sutramandal --web-dir www
+
+      - name: Prepare Web Assets for Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.json www/
+          cp sw.js www/
+          cp icon.svg www/
+          cp icon-192.png www/
+          cp icon-512.png www/
+
+      - name: Add Android Platform & Sync
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK via Gradle
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sutramandal-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
