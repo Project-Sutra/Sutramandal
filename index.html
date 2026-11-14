@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Sutramandal" />
-  <title>Sutramandal — Sutra Labs</title>
+  <title>Sutramandal — Spatial Mindmapping &amp; Knowledge Canvas</title>
+  <meta name="description" content="Sutramandal is a spatial mindmapping and personal knowledge workspace by Sutra Labs that syncs .mm mindmaps with Google Drive." />
 
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -257,7 +258,7 @@
       border-color: var(--brand-navy);
     }
 
-    /* Formatting Bar Strip (Second Row or Compact Group) */
+    /* Formatting Bar Strip */
     .format-group {
       display: inline-flex;
       align-items: center;
@@ -863,7 +864,6 @@
   </header>
 
   <!-- Floating Contextual Quick-Action Pill Above Selected Node -->
-  <!-- FIXED: ✕ button now strictly dismisses the floating box without deleting the node -->
   <div id="node-context-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
     <button class="ctx-btn" onclick="editSelectedNode(event)" title="Edit Text">✎ Edit</button>
     <button class="ctx-btn" onclick="addChildNode(event)" title="Add Child">+ Child</button>
@@ -906,7 +906,7 @@
     </div>
   </aside>
 
-  <!-- Google Drive Folder Picker & Save/Open Vault Modal -->
+  <!-- Google Drive Vault & Save/Open Vault Modal -->
   <div class="modal-backdrop" id="driveModalBackdrop">
     <div class="drive-modal">
       <div class="modal-header">
@@ -966,12 +966,14 @@
     <canvas id="mindmap-canvas"></canvas>
   </div>
 
-  <!-- Bottom Telemetry & Zoom Bar -->
+  <!-- Bottom Telemetry, Privacy Link & Zoom Bar -->
   <footer class="bottom-bar">
     <div class="control-pill">
       <span id="telemetry-status">NODES: 4 | HOUSE BRAND PALETTE</span>
       <span>•</span>
       <span id="sync-status">READY (.MM NATIVE)</span>
+      <span>•</span>
+      <a href="/privacy.html" target="_blank" style="color:inherit; text-decoration:underline;">Privacy Policy</a>
     </div>
     <div class="control-pill">
       <button class="btn" style="padding:3px 8px;" onclick="zoomBy(1.15)">+</button>
@@ -980,6 +982,13 @@
       <button class="btn" style="padding:3px 8px;" onclick="centerMap()">Center</button>
     </div>
   </footer>
+
+  <!-- Crawler-Readable App Identity & Purpose Block for Google OAuth Branding Verification -->
+  <section aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;">
+    <h1>Sutramandal</h1>
+    <p>Sutramandal is a spatial mindmapping and visual thinking application built by Sutra Labs. Users can create, edit, and organize mindmaps locally without logging in, or optionally connect Google Drive to save and sync .mm mindmap files.</p>
+    <a href="https://sutramandal.netlify.app/privacy.html">Privacy Policy</a>
+  </section>
 
   <script>
     /**************************************************************
@@ -1239,7 +1248,6 @@
       return imported.length ? imported : null;
     }
 
-    // Load saved local state (prefers native .mm, falls back to legacy v1 JSON seamlessly)
     function loadInitialLocalState() {
       const savedMM = localStorage.getItem(STORAGE_KEY_MM);
       const savedMeta = localStorage.getItem(STORAGE_KEY_META);
@@ -1367,7 +1375,7 @@
 
       const lineHeight = Math.round((node.fontSize || 16) * 1.32);
       const maxLineW = lines.reduce((m, l) => Math.max(m, l.width), 0);
-      const binduAllowance = 18; // Left bindu dot clearance
+      const binduAllowance = 18;
       const contentW = Math.max(maxLineW, 64);
       const totalTextH = lines.length * lineHeight;
 
@@ -1391,7 +1399,6 @@
 
       const visibleNodes = state.nodes.filter(isNodeVisible);
 
-      // 1. Draw organic Sutra connectors
       visibleNodes.forEach(node => {
         if (!node.parentId) return;
         const parent = visibleNodes.find(n => n.id === node.parentId);
@@ -1406,7 +1413,6 @@
         ctxTarget.stroke();
       });
 
-      // 2. Draw Nodes with Auto-Wrap, Alignment & Typography
       visibleNodes.forEach(node => {
         const isRoot = !node.parentId;
         const isSelected = showSelection && node.id === state.selectedId;
@@ -1415,7 +1421,6 @@
         const rx = node.x - w / 2;
         const ry = node.y - h / 2;
 
-        // Selection halo
         if (isSelected) {
           ctxTarget.beginPath();
           ctxTarget.roundRect(rx - 4, ry - 4, w + 8, h + 8, 6);
@@ -1427,7 +1432,6 @@
         const fillHex = isSolid ? (node.accent || pal.rootFill) : pal.nodeFill;
         const textHex = isSolid ? '#FFFFFF' : pal.ink;
 
-        // Node Box (minimal 4px corner rounding per brand standard)
         ctxTarget.beginPath();
         ctxTarget.roundRect(rx, ry, w, h, 4);
         ctxTarget.fillStyle = fillHex;
@@ -1437,19 +1441,16 @@
         ctxTarget.strokeStyle = isSelected ? '#FF5539' : (node.accent || pal.border);
         ctxTarget.stroke();
 
-        // Bindu dot on left of node
         const binduX = rx + INTERNAL_PAD + 4;
         ctxTarget.beginPath();
         ctxTarget.arc(binduX, node.y, isRoot ? 4.5 : 3.8, 0, Math.PI * 2);
         ctxTarget.fillStyle = isSolid ? '#FFFFFF' : (node.accent || '#FF5539');
         ctxTarget.fill();
 
-        // Text Box Area (respecting 0.1-inch internal padding + bindu clearance)
         const textLeft = rx + INTERNAL_PAD + binduAllowance;
         const textRight = rx + w - INTERNAL_PAD;
         const textAreaW = textRight - textLeft;
 
-        // Vertical Alignment Calculation (Top, Middle, Bottom)
         let startY = node.y - totalTextH / 2 + lineHeight / 2;
         if (node.verticalAlign === 'top') {
           startY = ry + INTERNAL_PAD + lineHeight / 2;
@@ -1490,7 +1491,6 @@
             ctxTarget.fillText(lineObj.text, drawX, ly);
           }
 
-          // Optional Underline
           if (node.underline && lineObj.width > 0) {
             let ulStart = textLeft;
             let ulWidth = lineObj.width;
@@ -1507,7 +1507,6 @@
           }
         });
 
-        // Saar Prose Note Indicator Pill (Top-Right Corner)
         if (node.saarNotes && node.saarNotes.trim().length > 0) {
           ctxTarget.beginPath();
           ctxTarget.arc(rx + w - 6, ry + 6, 4.5, 0, Math.PI * 2);
@@ -1515,7 +1514,6 @@
           ctxTarget.fill();
         }
 
-        // Collapsed children badge
         const childCount = state.nodes.filter(c => c.parentId === node.id).length;
         if (node.collapsed && childCount > 0) {
           ctxTarget.beginPath();
@@ -1630,7 +1628,6 @@
         updateFormatToolbarState();
         syncSaarPanelWithSelection();
       } else {
-        // Clicking empty canvas cleanly hides the floating edit box so you can view the map distraction-free
         lastTapNodeId = null;
         state.contextBarHidden = true;
         isPanning = true;
@@ -1834,7 +1831,6 @@
       }
     });
 
-    // Saar Prose Notes Side-Panel Logic
     function toggleSaarPanel(e) {
       if (e) e.stopPropagation();
       const panel = document.getElementById('saar-panel');
@@ -2170,7 +2166,6 @@
       }
     }
 
-    // Native .mm FreeMind XML uploader to Google Drive
     async function saveToDrive(saveAsNew = true) {
       const rawName = document.getElementById('driveFilenameInput').value.trim() || getRootSlug();
       const cleanBase = rawName.replace(/\.(sutramandal\.json|json|mm|opml)$/i, '');
