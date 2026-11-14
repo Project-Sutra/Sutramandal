@@ -31,8 +31,8 @@ jobs:
             npm install
           else
             npm init -y
-            npm install @capacitor/core @capacitor/cli @capacitor/android
           fi
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/browser @capacitor/app
           npm install --no-save sharp @capacitor/assets
 
       - name: Prepare Web Directory (www)
@@ -40,17 +40,34 @@ jobs:
           mkdir -p www
           cp -f index.html www/
           [ -f privacy.html ] && cp -f privacy.html www/ || true
+          [ -f oauth-callback.html ] && cp -f oauth-callback.html www/ || true
           [ -f manifest.webmanifest ] && cp -f manifest.webmanifest www/ || true
           [ -f sw.js ] && cp -f sw.js www/ || true
           [ -f icon.svg ] && cp -f icon.svg www/ || true
 
-      - name: Initialize Android Platform
+      - name: Initialize Android Platform & Deep-Link Intent
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
           fi
+          node -e '
+          const fs = require("fs");
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(manifestPath, "utf8");
+          if (!xml.includes("com.sutralabs.sutramandal")) {
+            const intentFilter = `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.sutralabs.sutramandal" />
+            </intent-filter>`;
+            xml = xml.replace("</activity>", intentFilter + "\n        </activity>");
+            fs.writeFileSync(manifestPath, xml);
+          }
+          '
 
-      - name: Generate Custom Mandala-Yantra Launcher Icons
+      - name: Generate Custom Launcher Icons
         run: |
           mkdir -p assets
           node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
