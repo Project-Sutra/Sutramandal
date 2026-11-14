@@ -1966,7 +1966,7 @@
     });
 
     /**************************************************************
-     * 7. GOOGLE DRIVE VAULT — WEB + CAPACITOR WEBVIEW SAFE AUTH
+     * 7. GOOGLE DRIVE VAULT — SECURE SYSTEM BROWSER + WEB OAUTH
      **************************************************************/
     const CLIENT_ID = '1004652114015-qrnt4qp1v7si4s4c7uo0ujtv58c9lodm.apps.googleusercontent.com';
     const SCOPES = 'https://www.googleapis.com/auth/drive.file';
@@ -1975,17 +1975,33 @@
 
     let folderStack = [{ id: 'root', name: 'My Drive (Root)' }];
 
-    // Handle OAuth redirect return in Capacitor WebView if redirected back with #access_token=
-    (function checkRedirectOAuthReturn() {
+    function handleOAuthHash(hashString) {
+      if (!hashString || !hashString.includes('access_token=')) return;
+      const cleanHash = hashString.startsWith('#') ? hashString.substring(1) : hashString;
+      const params = new URLSearchParams(cleanHash);
+      const token = params.get('access_token');
+      if (token) {
+        accessToken = token;
+        sessionStorage.setItem('sm_gdrive_token', token);
+        showDriveModalUI();
+      }
+    }
+
+    (function initOAuthListeners() {
       if (window.location.hash && window.location.hash.includes('access_token=')) {
-        const params = new URLSearchParams(window.location.hash.substring(1));
-        const token = params.get('access_token');
-        if (token) {
-          accessToken = token;
-          sessionStorage.setItem('sm_gdrive_token', token);
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-          window.addEventListener('load', () => showDriveModalUI());
-        }
+        handleOAuthHash(window.location.hash);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('appUrlOpen', (event) => {
+          if (event.url && event.url.includes('access_token=')) {
+            if (window.Capacitor.Plugins.Browser) {
+              window.Capacitor.Plugins.Browser.close().catch(() => {});
+            }
+            const hashPart = event.url.split('#')[1] || '';
+            handleOAuthHash(hashPart);
+          }
+        });
       }
     })();
 
@@ -1997,16 +2013,14 @@
       return folderStack[folderStack.length - 1];
     }
 
-    function openDriveDialog(forceConsent = false) {
+    async function openDriveDialog(forceConsent = false) {
       if (accessToken && !forceConsent) {
         showDriveModalUI();
         return;
       }
 
-      // In Android/iOS Capacitor WebView, Google popups hang because window.opener is blocked.
-      // Use direct same-window OAuth 2.0 redirect flow on native Capacitor, and GIS popup on desktop web.
       if (isCapacitorNative()) {
-        const redirectUri = window.location.origin + window.location.pathname;
+        const redirectUri = 'https://sutramandal.netlify.app/oauth-callback.html';
         const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth' +
           `?client_id=${encodeURIComponent(CLIENT_ID)}` +
           `&redirect_uri=${encodeURIComponent(redirectUri)}` +
@@ -2014,7 +2028,12 @@
           `&scope=${encodeURIComponent(SCOPES)}` +
           `&include_granted_scopes=true` +
           (forceConsent ? '&prompt=consent' : '&prompt=select_account');
-        window.location.href = authUrl;
+
+        if (window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+          await window.Capacitor.Plugins.Browser.open({ url: authUrl });
+        } else {
+          window.open(authUrl, '_system');
+        }
         return;
       }
 
