@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Sutramandal" />
-  <title>Sutramandal — Spatial Mindmapping &amp; Knowledge Canvas</title>
-  <meta name="description" content="Sutramandal is a spatial mindmapping and personal knowledge workspace by Sutra Labs that syncs .mm mindmaps with Google Drive." />
+  <title>Sutramandal — Spatial Mindmapping &amp; Visual Thinking</title>
+  <meta name="description" content="Sutramandal is a spatial mindmapping and visual thinking workspace that syncs standard .mm mindmaps with Google Drive." />
 
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -25,28 +25,26 @@
 
   <style>
     :root {
-      /* Primary Brand House Palette + Surface Tokens */
       --canvas-bg: #FFFFFF;
       --surface-bg: #F7F8FA;
       --stone-border: #DCE1EB;
       --graphite-ink: #002870;
       --muted-ash: #5A657D;
 
-      /* 5-Color House Palette */
       --brand-navy: #002870;
       --brand-coral: #FF5539;
       --brand-cobalt: #1C38F5;
       --brand-teal: #00B290;
       --brand-amber: #FFB600;
 
-      --node-padding: 9.6px; /* 0.1-inch internal clearance */
-      --font-header: 'Tosh A Black', 'Roboto', sans-serif;
+      --node-padding: 9.6px;
+      --font-header: 'Roboto', sans-serif;
       --font-body: 'Roboto', sans-serif;
       --font-narrative: 'EB Garamond', Georgia, serif;
       --font-telemetry: 'Space Mono', monospace;
     }
 
-    body.theme-dhyan {
+    body.theme-warm {
       --canvas-bg: #F7F5F0;
       --surface-bg: #EFECE6;
       --stone-border: #DCD7CD;
@@ -77,7 +75,6 @@
       touch-action: none;
     }
 
-    /* Top Brand & Action Bar */
     .topbar {
       position: fixed;
       top: 10px;
@@ -98,7 +95,7 @@
       box-shadow: 0 4px 14px rgba(0, 40, 112, 0.06);
     }
 
-    body.theme-dhyan .topbar {
+    body.theme-warm .topbar {
       background: rgba(247, 245, 240, 0.96);
     }
 
@@ -212,7 +209,7 @@
       font-weight: 700;
     }
 
-    .btn-saar {
+    .btn-note {
       border-color: var(--brand-teal);
       color: var(--brand-teal);
       font-weight: 700;
@@ -233,7 +230,6 @@
       margin: 0 2px;
     }
 
-    /* Color Swatch Dots in Toolbar */
     .swatch-group {
       display: inline-flex;
       align-items: center;
@@ -258,7 +254,6 @@
       border-color: var(--brand-navy);
     }
 
-    /* Formatting Bar Strip */
     .format-group {
       display: inline-flex;
       align-items: center;
@@ -289,7 +284,6 @@
       color: #FFFFFF;
     }
 
-    /* Dropdown Menu */
     .dropdown {
       position: relative;
     }
@@ -343,7 +337,6 @@
       margin: 4px 0;
     }
 
-    /* Infinite Canvas */
     #canvas-container {
       width: 100vw;
       height: 100vh;
@@ -363,7 +356,6 @@
       height: 100%;
     }
 
-    /* Floating Contextual Node Action Bar (Appears above selected node) */
     #node-context-bar {
       position: fixed;
       display: none;
@@ -412,7 +404,6 @@
       border-color: transparent;
     }
 
-    /* Inline Multi-Line Node Text Editor Modal Box */
     #node-editor-wrapper {
       position: fixed;
       display: none;
@@ -457,8 +448,8 @@
       color: var(--muted-ash);
     }
 
-    /* Saar Contemplative Prose Side-Panel */
-    #saar-panel {
+    /* Node Note Side-Panel */
+    #note-panel {
       position: fixed;
       top: 72px;
       right: 12px;
@@ -475,11 +466,11 @@
       overflow: hidden;
     }
 
-    #saar-panel.open {
+    #note-panel.open {
       display: flex;
     }
 
-    .saar-header {
+    .note-header {
       background: var(--brand-navy);
       color: #FFFFFF;
       padding: 10px 14px;
@@ -488,21 +479,21 @@
       align-items: center;
     }
 
-    .saar-title {
+    .note-title {
       font-family: var(--font-header);
       font-size: 0.95rem;
       font-weight: 700;
       letter-spacing: 0.02em;
     }
 
-    .saar-sub {
+    .note-sub {
       font-family: var(--font-telemetry);
       font-size: 0.6rem;
       color: var(--brand-amber);
       display: block;
     }
 
-    .saar-body {
+    .note-body {
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -511,7 +502,7 @@
       overflow-y: auto;
     }
 
-    .saar-node-badge {
+    .note-node-badge {
       font-family: var(--font-telemetry);
       font-size: 0.7rem;
       padding: 6px 8px;
@@ -521,7 +512,7 @@
       font-weight: 700;
     }
 
-    #saar-notes-input {
+    #node-notes-input {
       flex: 1;
       width: 100%;
       min-height: 180px;
@@ -539,11 +530,10 @@
       -webkit-user-select: text;
     }
 
-    #saar-notes-input:focus {
+    #node-notes-input:focus {
       border-color: var(--brand-teal);
     }
 
-    /* Bottom Telemetry & Zoom Bar */
     .bottom-bar {
       position: fixed;
       bottom: 10px;
@@ -572,7 +562,6 @@
       color: var(--muted-ash);
     }
 
-    /* Google Drive Vault & Folder Browser Modal */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -738,7 +727,7 @@
       .browser-grid { grid-template-columns: 1fr; }
       .topbar { padding: 5px 8px; }
       .btn { padding: 4px 6px; font-size: 0.6rem; }
-      #saar-panel { width: calc(100vw - 20px); right: 10px; }
+      #note-panel { width: calc(100vw - 20px); right: 10px; }
     }
   </style>
 </head>
@@ -747,7 +736,7 @@
   <!-- Top Navigation & Command Bar -->
   <header class="topbar">
     <div class="brand-cluster">
-      <!-- Connected Nine-Dot Mandala-Yantra SVG -->
+      <!-- Nine-Dot Geometric Emblem SVG -->
       <svg class="yantra-logo" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="44" fill="none" stroke="#DCE1EB" stroke-width="2.5"/>
         <g stroke="#FF5539" stroke-width="1.8" stroke-opacity="0.65">
@@ -763,7 +752,7 @@
       </svg>
       <div class="brand-lockup">
         <span class="brand-title">Sutramandal</span>
-        <span class="brand-sub">Sutra Labs • Ekam = Kshana + Saar</span>
+        <span class="brand-sub">Spatial Mindmapping &amp; Visual Thinking</span>
       </div>
       <span class="file-pill" id="active-file-label">Local (.mm)</span>
     </div>
@@ -783,7 +772,7 @@
       <button class="btn" onclick="addChildNode()" title="Add Child Node [Tab]">+ Child</button>
       <button class="btn" onclick="addSiblingNode()" title="Add Sibling Node [Enter]">+ Sibling</button>
       <button class="btn" onclick="toggleCollapseSelected()" title="Collapse / Expand Branch [C]">Fold</button>
-      <button class="btn btn-saar" id="btnSaarToggle" onclick="toggleSaarPanel()" title="Open Saar Prose Notes & Contemplative Metadata">📝 Saar</button>
+      <button class="btn btn-note" id="btnNoteToggle" onclick="toggleNotePanel()" title="Open Node Notes">📝 Note</button>
 
       <div class="divider-v"></div>
 
@@ -812,15 +801,15 @@
         <button class="fmt-btn" id="valignBottom" onclick="setVerticalAlign('bottom')" title="Vertical Align Bottom">⤓</button>
       </div>
 
-      <!-- 5-Color Brand Swatches (Click = Node Accent/Fill, Shift+Click = Solid Fill) -->
+      <!-- 5-Color Swatches -->
       <div class="swatch-group" id="swatchBar" title="Click: Set Node Color | Shift+Click: Toggle Solid Fill">
-        <span class="swatch" style="background:#002870" onclick="setNodeColor('#002870', event)" title="Primary Navy (#002870)"></span>
-        <span class="swatch" style="background:#FF5539" onclick="setNodeColor('#FF5539', event)" title="Primary Coral (#FF5539)"></span>
-        <span class="swatch" style="background:#1C38F5" onclick="setNodeColor('#1C38F5', event)" title="Secondary Blue (#1C38F5)"></span>
-        <span class="swatch" style="background:#00B290" onclick="setNodeColor('#00B290', event)" title="Secondary Teal (#00B290)"></span>
-        <span class="swatch" style="background:#FFB600" onclick="setNodeColor('#FFB600', event)" title="Secondary Amber (#FFB600)"></span>
+        <span class="swatch" style="background:#002870" onclick="setNodeColor('#002870', event)" title="Navy (#002870)"></span>
+        <span class="swatch" style="background:#FF5539" onclick="setNodeColor('#FF5539', event)" title="Coral (#FF5539)"></span>
+        <span class="swatch" style="background:#1C38F5" onclick="setNodeColor('#1C38F5', event)" title="Cobalt (#1C38F5)"></span>
+        <span class="swatch" style="background:#00B290" onclick="setNodeColor('#00B290', event)" title="Teal (#00B290)"></span>
+        <span class="swatch" style="background:#FFB600" onclick="setNodeColor('#FFB600', event)" title="Amber (#FFB600)"></span>
         <button class="fmt-btn" onclick="toggleFillMode()" id="btnFillMode" title="Toggle Outline vs Solid Node Fill">◐</button>
-        <button class="fmt-btn" onclick="switchThemePalette()" id="btnPaletteSwitch" title="Switch House Brand vs Dhyan Mineral Palette">🎨</button>
+        <button class="fmt-btn" onclick="switchThemePalette()" id="btnPaletteSwitch" title="Switch Light vs Warm Paper Theme">🎨</button>
       </div>
 
       <div class="divider-v"></div>
@@ -846,17 +835,12 @@
             <span class="ext">.opml</span>
           </button>
           <button class="dropdown-item" onclick="exportMarkdown()">
-            <span>Markdown Hierarchy + Saar</span>
+            <span>Markdown Hierarchy + Notes</span>
             <span class="ext">.md</span>
           </button>
           <button class="dropdown-item" onclick="exportJSON()">
-            <span>Legacy Sutramandal JSON</span>
+            <span>Sutramandal JSON</span>
             <span class="ext">.json</span>
-          </button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" onclick="generateAndDownloadPWAIcons()">
-            <span>Download PWA Icons (192 & 512)</span>
-            <span class="ext">.png</span>
           </button>
         </div>
       </div>
@@ -868,7 +852,7 @@
     <button class="ctx-btn" onclick="editSelectedNode(event)" title="Edit Text">✎ Edit</button>
     <button class="ctx-btn" onclick="addChildNode(event)" title="Add Child">+ Child</button>
     <button class="ctx-btn" onclick="addSiblingNode(event)" title="Add Sibling">+ Sibling</button>
-    <button class="ctx-btn" onclick="toggleSaarPanel(event)" title="Open Saar Notes">📝 Saar</button>
+    <button class="ctx-btn" onclick="toggleNotePanel(event)" title="Open Node Notes">📝 Note</button>
     <button class="ctx-btn" onclick="toggleCollapseSelected(event)" title="Fold / Unfold">Fold</button>
     <button class="ctx-btn ctx-btn-danger" onclick="deleteSelectedNode(event)" title="Delete Node">🗑</button>
     <button class="ctx-btn ctx-btn-close" onclick="dismissContextBar(event)" title="Hide Toolbar (Keep Node)">✕</button>
@@ -876,7 +860,7 @@
 
   <!-- Inline Multi-Line Node Text Editor -->
   <div id="node-editor-wrapper" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-    <textarea id="node-editor" rows="3" placeholder="Enter Sutra... (Shift+Enter for new line)"></textarea>
+    <textarea id="node-editor" rows="3" placeholder="Enter node text... (Shift+Enter for new line)"></textarea>
     <div class="editor-footer">
       <span class="editor-hint">Enter = Save • Shift+Enter = Line Break • Esc = Cancel</span>
       <div style="display:flex; gap:6px;">
@@ -886,22 +870,22 @@
     </div>
   </div>
 
-  <!-- Saar Contemplative Prose Notes Side-Panel -->
-  <aside id="saar-panel" onpointerdown="event.stopPropagation()">
-    <div class="saar-header">
+  <!-- Node Note Side-Panel -->
+  <aside id="note-panel" onpointerdown="event.stopPropagation()">
+    <div class="note-header">
       <div>
-        <span class="saar-title">Saar — Contemplative Distillation</span>
-        <span class="saar-sub">Presence is never lost, only Presence is real</span>
+        <span class="note-title">Node Notes</span>
+        <span class="note-sub">Detailed prose &amp; context attached to this node</span>
       </div>
-      <button class="ctx-btn ctx-btn-close" onclick="toggleSaarPanel(event)">✕</button>
+      <button class="ctx-btn ctx-btn-close" onclick="toggleNotePanel(event)">✕</button>
     </div>
-    <div class="saar-body">
-      <div class="saar-node-badge" id="saar-node-title">Node: Ekam — Bindu</div>
-      <label class="field-label" style="margin-bottom:0;">Prose Reflections & Sutra Notes (Saved in .mm)</label>
-      <textarea id="saar-notes-input" placeholder="Capture deep contemplative notes, action threads, or prose synthesis for this node..."></textarea>
+    <div class="note-body">
+      <div class="note-node-badge" id="note-node-title">Node: Central Topic</div>
+      <label class="field-label" style="margin-bottom:0;">Notes &amp; Reflections (Saved in .mm)</label>
+      <textarea id="node-notes-input" placeholder="Capture detailed notes, links, or action items for this node..."></textarea>
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="file-meta" id="saar-char-count">0 words</span>
-        <button class="btn btn-ink" onclick="saveSaarNotes()">Save Note</button>
+        <span class="file-meta" id="note-char-count">0 words</span>
+        <button class="btn btn-ink" onclick="saveNodeNotes()">Save Note</button>
       </div>
     </div>
   </aside>
@@ -910,11 +894,10 @@
   <div class="modal-backdrop" id="driveModalBackdrop">
     <div class="drive-modal">
       <div class="modal-header">
-        <span class="modal-title">Google Drive — Sutramandal Vault (.mm Standard)</span>
+        <span class="modal-title">Google Drive — Sutramandal Vault (.mm)</span>
         <button class="btn" onclick="closeDriveModal()">Close ✕</button>
       </div>
 
-      <!-- Folder Navigation & Creation Bar -->
       <div class="folder-bar">
         <div>
           <span class="field-label" style="margin:0;">Target Google Drive Folder</span>
@@ -926,10 +909,9 @@
         </div>
       </div>
 
-      <!-- Filename Input & Save Buttons -->
       <div class="field-group">
         <label class="field-label">Filename to Save in Current Folder (Native FreeMind/XMind .mm Format)</label>
-        <input type="text" id="driveFilenameInput" class="text-input" placeholder="e.g., ekam-mandal.mm" />
+        <input type="text" id="driveFilenameInput" class="text-input" placeholder="e.g., project-plan.mm" />
       </div>
 
       <div class="save-actions">
@@ -941,7 +923,6 @@
         </button>
       </div>
 
-      <!-- Two-Column Folder & Mindmap Browser -->
       <div class="browser-grid">
         <div class="browser-col">
           <div class="browser-col-header">Subfolders (Click to Open)</div>
@@ -969,7 +950,7 @@
   <!-- Bottom Telemetry, Privacy Link & Zoom Bar -->
   <footer class="bottom-bar">
     <div class="control-pill">
-      <span id="telemetry-status">NODES: 4 | HOUSE BRAND PALETTE</span>
+      <span id="telemetry-status">NODES: 4 | HOUSE PALETTE</span>
       <span>•</span>
       <span id="sync-status">READY (.MM NATIVE)</span>
       <span>•</span>
@@ -986,7 +967,7 @@
   <!-- Crawler-Readable App Identity & Purpose Block for Google OAuth Branding Verification -->
   <section aria-hidden="true" style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;">
     <h1>Sutramandal</h1>
-    <p>Sutramandal is a spatial mindmapping and visual thinking application built by Sutra Labs. Users can create, edit, and organize mindmaps locally without logging in, or optionally connect Google Drive to save and sync .mm mindmap files.</p>
+    <p>Sutramandal is a free spatial mindmapping and visual thinking application. Users can create, edit, and organize mindmaps locally without logging in, or optionally connect Google Drive to save and sync .mm mindmap files.</p>
     <a href="https://sutramandal.netlify.app/privacy.html">Privacy Policy</a>
   </section>
 
@@ -1040,7 +1021,7 @@
 
     const PALETTES = {
       brand: {
-        name: 'HOUSE BRAND PALETTE',
+        name: 'HOUSE PALETTE',
         canvasBg: '#FFFFFF',
         nodeFill: '#F7F8FA',
         rootFill: '#002870',
@@ -1050,8 +1031,8 @@
         border: '#DCE1EB',
         swatches: ['#002870', '#FF5539', '#1C38F5', '#00B290', '#FFB600']
       },
-      dhyan: {
-        name: 'DHYAN MINERAL CANON',
+      warm: {
+        name: 'WARM PAPER',
         canvasBg: '#F7F5F0',
         nodeFill: '#EFECE6',
         rootFill: '#1C1B18',
@@ -1074,7 +1055,7 @@
       return {
         id: n.id || ('n_' + Date.now() + '_' + idx),
         parentId: n.parentId ?? null,
-        text: n.text || 'Untitled Sutra',
+        text: n.text || 'Untitled Topic',
         x: typeof n.x === 'number' ? n.x : 0,
         y: typeof n.y === 'number' ? n.y : 0,
         accent: n.accent || pal.swatches[idx % pal.swatches.length],
@@ -1088,16 +1069,16 @@
         wrap: n.wrap !== undefined ? Boolean(n.wrap) : true,
         maxWidth: Number(n.maxWidth) || 220,
         customHeight: Number(n.customHeight) || 0,
-        saarNotes: n.saarNotes || '',
+        notes: n.notes || n.saarNotes || '',
         collapsed: Boolean(n.collapsed ?? false)
       };
     }
 
     const DEFAULT_NODES = () => [
-      normalizeNode({ id: 'root', parentId: null, text: 'Ekam — Bindu', x: 0, y: 0, accent: '#002870', fillMode: 'solid', fontSize: 20, bold: true, saarNotes: 'Presence is never lost, only Presence is real.' }, 0),
-      normalizeNode({ id: 'n1', parentId: 'root', text: 'Kshana (Capture)', x: 260, y: -100, accent: '#FF5539' }, 1),
-      normalizeNode({ id: 'n2', parentId: 'root', text: 'Saar (Distillation)', x: 260, y: 0, accent: '#00B290' }, 2),
-      normalizeNode({ id: 'n3', parentId: 'root', text: 'Manas (Continuum)', x: 260, y: 100, accent: '#1C38F5' }, 3)
+      normalizeNode({ id: 'root', parentId: null, text: 'Central Topic', x: 0, y: 0, accent: '#002870', fillMode: 'solid', fontSize: 20, bold: true, notes: '' }, 0),
+      normalizeNode({ id: 'n1', parentId: 'root', text: 'Core Idea 1', x: 260, y: -100, accent: '#FF5539' }, 1),
+      normalizeNode({ id: 'n2', parentId: 'root', text: 'Core Idea 2', x: 260, y: 0, accent: '#00B290' }, 2),
+      normalizeNode({ id: 'n3', parentId: 'root', text: 'Core Idea 3', x: 260, y: 100, accent: '#1C38F5' }, 3)
     ];
 
     let state = {
@@ -1168,23 +1149,23 @@
           `TEXT="${escapeXML(node.text)}"`,
           `COLOR="${escapeXML(node.accent)}"`,
           `FOLDED="${node.collapsed ? 'true' : 'false'}"`,
-          `SUTRA_X="${Math.round(node.x)}"`,
-          `SUTRA_Y="${Math.round(node.y)}"`,
-          `SUTRA_FILL="${escapeXML(node.fillMode)}"`,
-          `SUTRA_SIZE="${node.fontSize}"`,
-          `SUTRA_BOLD="${node.bold}"`,
-          `SUTRA_ITALIC="${node.italic}"`,
-          `SUTRA_UNDERLINE="${node.underline}"`,
-          `SUTRA_ALIGN="${node.textAlign}"`,
-          `SUTRA_VALIGN="${node.verticalAlign}"`,
-          `SUTRA_WRAP="${node.wrap}"`,
-          `SUTRA_MAXW="${node.maxWidth}"`,
-          `SUTRA_NOTES="${escapeXML(node.saarNotes || '')}"`
+          `SM_X="${Math.round(node.x)}"`,
+          `SM_Y="${Math.round(node.y)}"`,
+          `SM_FILL="${escapeXML(node.fillMode)}"`,
+          `SM_SIZE="${node.fontSize}"`,
+          `SM_BOLD="${node.bold}"`,
+          `SM_ITALIC="${node.italic}"`,
+          `SM_UNDERLINE="${node.underline}"`,
+          `SM_ALIGN="${node.textAlign}"`,
+          `SM_VALIGN="${node.verticalAlign}"`,
+          `SM_WRAP="${node.wrap}"`,
+          `SM_MAXW="${node.maxWidth}"`,
+          `SM_NOTES="${escapeXML(node.notes || '')}"`
         ].join(' ');
 
-        const fontTag = `<font NAME="${node.parentId ? 'Roboto' : 'Tosh A Black'}" SIZE="${node.fontSize}" BOLD="${node.bold}" ITALIC="${node.italic}"/>`;
-        const noteTag = node.saarNotes
-          ? `\n<richcontent TYPE="NOTE"><html><body><p>${escapeXML(node.saarNotes)}</p></body></html></richcontent>`
+        const fontTag = `<font NAME="Roboto" SIZE="${node.fontSize}" BOLD="${node.bold}" ITALIC="${node.italic}"/>`;
+        const noteTag = node.notes
+          ? `\n<richcontent TYPE="NOTE"><html><body><p>${escapeXML(node.notes)}</p></body></html></richcontent>`
           : '';
 
         if (!children.length) {
@@ -1194,17 +1175,15 @@
           children.map(buildMMNode).join('\n') + `\n</node>`;
       }
 
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SUTRA_PALETTE="${activePaletteKey}">\n${buildMMNode(root)}\n</map>`;
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SM_PALETTE="${activePaletteKey}">\n${buildMMNode(root)}\n</map>`;
     }
 
     function parseMMToNodes(xmlString) {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
       const mapEl = xmlDoc.querySelector('map');
-      if (mapEl && mapEl.getAttribute('SUTRA_PALETTE')) {
-        const p = mapEl.getAttribute('SUTRA_PALETTE');
-        if (PALETTES[p]) applyPaletteTheme(p, false);
-      }
+      const savedPal = mapEl && (mapEl.getAttribute('SM_PALETTE') || mapEl.getAttribute('SUTRA_PALETTE'));
+      if (savedPal && PALETTES[savedPal]) applyPaletteTheme(savedPal, false);
 
       const rootElem = xmlDoc.querySelector('map > node') || xmlDoc.querySelector('body > outline');
       if (!rootElem) return null;
@@ -1216,8 +1195,8 @@
         const fontEl = elem.querySelector(':scope > font');
         const richNoteEl = elem.querySelector(':scope > richcontent[TYPE="NOTE"] p');
 
-        const sx = elem.getAttribute('SUTRA_X');
-        const sy = elem.getAttribute('SUTRA_Y');
+        const sx = elem.getAttribute('SM_X') ?? elem.getAttribute('SUTRA_X');
+        const sy = elem.getAttribute('SM_Y') ?? elem.getAttribute('SUTRA_Y');
 
         const nodeObj = normalizeNode({
           id,
@@ -1226,16 +1205,16 @@
           x: sx !== null ? Number(sx) : depth * 250,
           y: sy !== null ? Number(sy) : index * 80,
           accent: elem.getAttribute('COLOR') || currentPalette().swatches[depth % 5],
-          fillMode: elem.getAttribute('SUTRA_FILL') || (parentId ? 'outline' : 'solid'),
-          fontSize: Number(elem.getAttribute('SUTRA_SIZE') || (fontEl && fontEl.getAttribute('SIZE')) || (parentId ? 16 : 20)),
-          bold: (elem.getAttribute('SUTRA_BOLD') || (fontEl && fontEl.getAttribute('BOLD'))) === 'true' || !parentId,
-          italic: (elem.getAttribute('SUTRA_ITALIC') || (fontEl && fontEl.getAttribute('ITALIC'))) === 'true',
-          underline: elem.getAttribute('SUTRA_UNDERLINE') === 'true',
-          textAlign: elem.getAttribute('SUTRA_ALIGN') || 'center',
-          verticalAlign: elem.getAttribute('SUTRA_VALIGN') || 'middle',
-          wrap: elem.getAttribute('SUTRA_WRAP') !== 'false',
-          maxWidth: Number(elem.getAttribute('SUTRA_MAXW') || 220),
-          saarNotes: unescapeXML(elem.getAttribute('SUTRA_NOTES') || (richNoteEl ? richNoteEl.textContent : '')),
+          fillMode: elem.getAttribute('SM_FILL') || elem.getAttribute('SUTRA_FILL') || (parentId ? 'outline' : 'solid'),
+          fontSize: Number(elem.getAttribute('SM_SIZE') || elem.getAttribute('SUTRA_SIZE') || (fontEl && fontEl.getAttribute('SIZE')) || (parentId ? 16 : 20)),
+          bold: (elem.getAttribute('SM_BOLD') || elem.getAttribute('SUTRA_BOLD') || (fontEl && fontEl.getAttribute('BOLD'))) === 'true' || !parentId,
+          italic: (elem.getAttribute('SM_ITALIC') || elem.getAttribute('SUTRA_ITALIC') || (fontEl && fontEl.getAttribute('ITALIC'))) === 'true',
+          underline: (elem.getAttribute('SM_UNDERLINE') || elem.getAttribute('SUTRA_UNDERLINE')) === 'true',
+          textAlign: elem.getAttribute('SM_ALIGN') || elem.getAttribute('SUTRA_ALIGN') || 'center',
+          verticalAlign: elem.getAttribute('SM_VALIGN') || elem.getAttribute('SUTRA_VALIGN') || 'middle',
+          wrap: (elem.getAttribute('SM_WRAP') ?? elem.getAttribute('SUTRA_WRAP')) !== 'false',
+          maxWidth: Number(elem.getAttribute('SM_MAXW') || elem.getAttribute('SUTRA_MAXW') || 220),
+          notes: unescapeXML(elem.getAttribute('SM_NOTES') || elem.getAttribute('SUTRA_NOTES') || (richNoteEl ? richNoteEl.textContent : '')),
           collapsed: elem.getAttribute('FOLDED') === 'true'
         }, imported.length);
 
@@ -1296,7 +1275,7 @@
       document.getElementById('telemetry-status').textContent = `NODES: ${state.nodes.length} | ${currentPalette().name}`;
       updateFileHeader();
       updateFormatToolbarState();
-      syncSaarPanelWithSelection();
+      syncNotePanelWithSelection();
       setSyncStatus('SAVED (.MM)');
     }
 
@@ -1318,15 +1297,14 @@
     /**************************************************************
      * 4. MULTI-WORD AUTO-WRAP, 0.1-IN PADDING & ALIGNMENT ENGINE
      **************************************************************/
-    const INTERNAL_PAD = 9.6; // 0.1 inch at 96 DPI
+    const INTERNAL_PAD = 9.6;
 
     function getNodeFontString(node) {
       const isRoot = !node.parentId;
       const style = node.italic ? 'italic ' : '';
       const weight = node.bold ? (isRoot ? '900 ' : '700 ') : '400 ';
       const size = `${node.fontSize || (isRoot ? 20 : 16)}px `;
-      const family = isRoot ? '"Tosh A Black", "Roboto", sans-serif' : '"Roboto", sans-serif';
-      return `${style}${weight}${size}${family}`;
+      return `${style}${weight}${size}"Roboto", sans-serif`;
     }
 
     function computeNodeLayout(ctxTarget, node) {
@@ -1375,15 +1353,15 @@
 
       const lineHeight = Math.round((node.fontSize || 16) * 1.32);
       const maxLineW = lines.reduce((m, l) => Math.max(m, l.width), 0);
-      const binduAllowance = 18;
+      const dotAllowance = 18;
       const contentW = Math.max(maxLineW, 64);
       const totalTextH = lines.length * lineHeight;
 
-      const w = Math.max(contentW + INTERNAL_PAD * 2 + binduAllowance, 108);
+      const w = Math.max(contentW + INTERNAL_PAD * 2 + dotAllowance, 108);
       const h = Math.max(totalTextH + INTERNAL_PAD * 2, node.customHeight || (node.parentId ? 40 : 48));
 
       ctxTarget.restore();
-      return { w, h, lines, lineHeight, totalTextH, maxLineW, binduAllowance };
+      return { w, h, lines, lineHeight, totalTextH, maxLineW, dotAllowance };
     }
 
     function measureNode(ctxTarget, node) {
@@ -1417,7 +1395,7 @@
         const isRoot = !node.parentId;
         const isSelected = showSelection && node.id === state.selectedId;
         const layout = computeNodeLayout(ctxTarget, node);
-        const { w, h, lines, lineHeight, totalTextH, binduAllowance } = layout;
+        const { w, h, lines, lineHeight, totalTextH, dotAllowance } = layout;
         const rx = node.x - w / 2;
         const ry = node.y - h / 2;
 
@@ -1441,13 +1419,13 @@
         ctxTarget.strokeStyle = isSelected ? '#FF5539' : (node.accent || pal.border);
         ctxTarget.stroke();
 
-        const binduX = rx + INTERNAL_PAD + 4;
+        const dotX = rx + INTERNAL_PAD + 4;
         ctxTarget.beginPath();
-        ctxTarget.arc(binduX, node.y, isRoot ? 4.5 : 3.8, 0, Math.PI * 2);
+        ctxTarget.arc(dotX, node.y, isRoot ? 4.5 : 3.8, 0, Math.PI * 2);
         ctxTarget.fillStyle = isSolid ? '#FFFFFF' : (node.accent || '#FF5539');
         ctxTarget.fill();
 
-        const textLeft = rx + INTERNAL_PAD + binduAllowance;
+        const textLeft = rx + INTERNAL_PAD + dotAllowance;
         const textRight = rx + w - INTERNAL_PAD;
         const textAreaW = textRight - textLeft;
 
@@ -1507,7 +1485,7 @@
           }
         });
 
-        if (node.saarNotes && node.saarNotes.trim().length > 0) {
+        if (node.notes && node.notes.trim().length > 0) {
           ctxTarget.beginPath();
           ctxTarget.arc(rx + w - 6, ry + 6, 4.5, 0, Math.PI * 2);
           ctxTarget.fillStyle = '#00B290';
@@ -1626,7 +1604,7 @@
         offsetWorldX = world.x - hit.x;
         offsetWorldY = world.y - hit.y;
         updateFormatToolbarState();
-        syncSaarPanelWithSelection();
+        syncNotePanelWithSelection();
       } else {
         lastTapNodeId = null;
         state.contextBarHidden = true;
@@ -1690,7 +1668,7 @@
     }
 
     /**************************************************************
-     * 6. NODE EDITING, FORMATTING, ALIGNMENT & SAAR SIDE-PANEL
+     * 6. NODE EDITING, FORMATTING, ALIGNMENT & NOTE SIDE-PANEL
      **************************************************************/
     let editingNode = null;
 
@@ -1764,7 +1742,7 @@
 
     function applyPaletteTheme(paletteKey, record = true) {
       activePaletteKey = paletteKey;
-      document.body.classList.toggle('theme-dhyan', paletteKey === 'dhyan');
+      document.body.classList.toggle('theme-warm', paletteKey === 'warm');
       const swatches = document.querySelectorAll('#swatchBar .swatch');
       const colors = PALETTES[paletteKey].swatches;
       swatches.forEach((el, idx) => {
@@ -1778,9 +1756,9 @@
     }
 
     function switchThemePalette() {
-      const nextKey = activePaletteKey === 'brand' ? 'dhyan' : 'brand';
+      const nextKey = activePaletteKey === 'brand' ? 'warm' : 'brand';
       applyPaletteTheme(nextKey, true);
-      setSyncStatus(`PALETTE: ${currentPalette().name}`);
+      setSyncStatus(`THEME: ${currentPalette().name}`);
     }
 
     function editSelectedNode(e) {
@@ -1831,43 +1809,43 @@
       }
     });
 
-    function toggleSaarPanel(e) {
+    function toggleNotePanel(e) {
       if (e) e.stopPropagation();
-      const panel = document.getElementById('saar-panel');
+      const panel = document.getElementById('note-panel');
       panel.classList.toggle('open');
       if (panel.classList.contains('open')) {
-        syncSaarPanelWithSelection();
-        document.getElementById('saar-notes-input').focus();
+        syncNotePanelWithSelection();
+        document.getElementById('node-notes-input').focus();
       }
     }
 
-    function syncSaarPanelWithSelection() {
+    function syncNotePanelWithSelection() {
       const node = getSelectedNode();
       if (!node) return;
-      document.getElementById('saar-node-title').textContent = `Node: ${node.text.replace(/\n/g, ' ')}`;
-      const input = document.getElementById('saar-notes-input');
-      input.value = node.saarNotes || '';
-      updateSaarWordCount();
+      document.getElementById('note-node-title').textContent = `Node: ${node.text.replace(/\n/g, ' ')}`;
+      const input = document.getElementById('node-notes-input');
+      input.value = node.notes || '';
+      updateNoteWordCount();
     }
 
-    function updateSaarWordCount() {
-      const val = document.getElementById('saar-notes-input').value.trim();
+    function updateNoteWordCount() {
+      const val = document.getElementById('node-notes-input').value.trim();
       const count = val ? val.split(/\s+/).length : 0;
-      document.getElementById('saar-char-count').textContent = `${count} word${count === 1 ? '' : 's'}`;
+      document.getElementById('note-char-count').textContent = `${count} word${count === 1 ? '' : 's'}`;
     }
 
-    document.getElementById('saar-notes-input').addEventListener('input', () => {
+    document.getElementById('node-notes-input').addEventListener('input', () => {
       const node = getSelectedNode();
       if (!node) return;
-      node.saarNotes = document.getElementById('saar-notes-input').value;
-      updateSaarWordCount();
+      node.notes = document.getElementById('node-notes-input').value;
+      updateNoteWordCount();
       saveState(false);
       render();
     });
 
-    function saveSaarNotes() {
+    function saveNodeNotes() {
       saveState(false);
-      setSyncStatus('SAAR NOTE SAVED (.MM)');
+      setSyncStatus('NOTE SAVED (.MM)');
     }
 
     function createNewMap() {
@@ -1880,7 +1858,7 @@
       state.driveFileName = null;
       saveState(false);
       centerMap();
-      setSyncStatus('NEW MANDAL CREATED');
+      setSyncStatus('NEW MINDMAP CREATED');
     }
 
     function addChildNode(e) {
@@ -1893,7 +1871,7 @@
       const newNode = normalizeNode({
         id: 'n_' + Date.now(),
         parentId: parent.id,
-        text: 'New Sutra',
+        text: 'New Topic',
         x: parent.x + 250,
         y: parent.y + (siblings.length * 72) - 36,
         accent: parent.parentId ? parent.accent : swatches[siblings.length % swatches.length],
@@ -1915,7 +1893,7 @@
       const newNode = normalizeNode({
         id: 'n_' + Date.now(),
         parentId: current.parentId,
-        text: 'New Sutra',
+        text: 'New Topic',
         x: current.x,
         y: current.y + 72,
         accent: current.accent,
@@ -1973,7 +1951,7 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (editingNode || document.activeElement === document.getElementById('saar-notes-input') || document.getElementById('driveModalBackdrop').classList.contains('open')) return;
+      if (editingNode || document.activeElement === document.getElementById('node-notes-input') || document.getElementById('driveModalBackdrop').classList.contains('open')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleFontFormat('bold'); }
@@ -1988,37 +1966,74 @@
     });
 
     /**************************************************************
-     * 7. GOOGLE DRIVE VAULT — NATIVE .MM FORMAT STORAGE
+     * 7. GOOGLE DRIVE VAULT — WEB + CAPACITOR WEBVIEW SAFE AUTH
      **************************************************************/
     const CLIENT_ID = '1004652114015-qrnt4qp1v7si4s4c7uo0ujtv58c9lodm.apps.googleusercontent.com';
     const SCOPES = 'https://www.googleapis.com/auth/drive.file';
     let tokenClient = null;
-    let accessToken = null;
+    let accessToken = sessionStorage.getItem('sm_gdrive_token') || null;
 
     let folderStack = [{ id: 'root', name: 'My Drive (Root)' }];
+
+    // Handle OAuth redirect return in Capacitor WebView if redirected back with #access_token=
+    (function checkRedirectOAuthReturn() {
+      if (window.location.hash && window.location.hash.includes('access_token=')) {
+        const params = new URLSearchParams(window.location.hash.substring(1));
+        const token = params.get('access_token');
+        if (token) {
+          accessToken = token;
+          sessionStorage.setItem('sm_gdrive_token', token);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          window.addEventListener('load', () => showDriveModalUI());
+        }
+      }
+    })();
+
+    function isCapacitorNative() {
+      return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    }
 
     function currentDriveFolder() {
       return folderStack[folderStack.length - 1];
     }
 
     function openDriveDialog(forceConsent = false) {
-      if (!window.google || !google.accounts) {
-        alert('Google Identity Services still loading. Please try again in a moment.');
-        return;
-      }
       if (accessToken && !forceConsent) {
         showDriveModalUI();
         return;
       }
+
+      // In Android/iOS Capacitor WebView, Google popups hang because window.opener is blocked.
+      // Use direct same-window OAuth 2.0 redirect flow on native Capacitor, and GIS popup on desktop web.
+      if (isCapacitorNative()) {
+        const redirectUri = window.location.origin + window.location.pathname;
+        const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth' +
+          `?client_id=${encodeURIComponent(CLIENT_ID)}` +
+          `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+          `&response_type=token` +
+          `&scope=${encodeURIComponent(SCOPES)}` +
+          `&include_granted_scopes=true` +
+          (forceConsent ? '&prompt=consent' : '&prompt=select_account');
+        window.location.href = authUrl;
+        return;
+      }
+
+      if (!window.google || !google.accounts) {
+        alert('Google Identity Services still loading. Please try again in a moment.');
+        return;
+      }
+
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPES,
+        ux_mode: 'popup',
         callback: async (resp) => {
           if (resp.error) {
             alert('Google Auth Error: ' + resp.error);
             return;
           }
           accessToken = resp.access_token;
+          sessionStorage.setItem('sm_gdrive_token', accessToken);
           showDriveModalUI();
         }
       });
@@ -2088,6 +2103,8 @@
         folderStack.push({ id: data.id, name: data.name });
         await refreshDriveFolderContents();
       } else {
+        accessToken = null;
+        sessionStorage.removeItem('sm_gdrive_token');
         const errMsg = data.error?.message || 'Permission denied';
         if (confirm(`Could not create folder (${errMsg}).\n\nClick OK to re-authorize Google Drive.`)) {
           openDriveDialog(true);
@@ -2115,12 +2132,12 @@
         const dataFolders = await resFolders.json();
 
         if (!resFolders.ok) {
-          throw new Error(dataFolders.error?.message || 'Auth error');
+          throw new Error(dataFolders.error?.message || 'Auth expired');
         }
 
         const folders = dataFolders.files || [];
         if (!folders.length) {
-          folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">No Sutramandal folders yet. Click "+ New Folder" above.</span></div>`;
+          folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">No folders yet. Click "+ New Folder" above.</span></div>`;
         } else {
           folderListEl.innerHTML = folders.map(f => `
             <div class="file-row" style="cursor:pointer;" onclick="enterDriveFolder('${f.id}', '${f.name.replace(/'/g, "\\'")}')">
@@ -2158,10 +2175,12 @@
           }).join('');
         }
       } catch (err) {
+        accessToken = null;
+        sessionStorage.removeItem('sm_gdrive_token');
         folderListEl.innerHTML = `
           <div class="file-row" style="flex-direction:column; align-items:flex-start;">
-            <span class="file-meta" style="color:#FF5539;">Drive Permission Needed: ${err.message}</span>
-            <button class="btn btn-primary" style="margin-top:6px;" onclick="openDriveDialog(true)">Re-Authorize Google Drive</button>
+            <span class="file-meta" style="color:#FF5539;">Drive Session Needed: ${err.message}</span>
+            <button class="btn btn-primary" style="margin-top:6px;" onclick="openDriveDialog(true)">Sign In to Google Drive</button>
           </div>`;
       }
     }
@@ -2263,7 +2282,7 @@
     }
 
     /**************************************************************
-     * 8. EXPORT ENGINE: SINGLE-PAGE PDF, .MM, .OPML, .MD & ICONS
+     * 8. EXPORT ENGINE: SINGLE-PAGE PDF, .MM, .OPML & .MD
      **************************************************************/
     function toggleExportMenu(e) {
       e.stopPropagation();
@@ -2304,7 +2323,7 @@
       offCtx.font = '400 11px "Space Mono", monospace';
       offCtx.fillStyle = pal.ash;
       offCtx.textAlign = 'right';
-      offCtx.fillText('SUTRAMANDAL — SUTRA LABS // PRESENCE IS NEVER LOST, ONLY PRESENCE IS REAL', exportWidth - 32, exportHeight - 22);
+      offCtx.fillText('SUTRAMANDAL // SPATIAL MINDMAPPING', exportWidth - 32, exportHeight - 22);
 
       const imgData = offCanvas.toDataURL('image/png', 1.0);
       const { jsPDF } = window.jspdf;
@@ -2331,7 +2350,7 @@
       const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
       function buildOutline(node) {
         const children = state.nodes.filter(n => n.parentId === node.id);
-        const noteAttr = node.saarNotes ? ` _note="${escapeXML(node.saarNotes)}"` : '';
+        const noteAttr = node.notes ? ` _note="${escapeXML(node.notes)}"` : '';
         if (!children.length) return `<outline text="${escapeXML(node.text)}"${noteAttr} />`;
         return `<outline text="${escapeXML(node.text)}"${noteAttr}>\n${children.map(buildOutline).join('\n')}\n</outline>`;
       }
@@ -2343,12 +2362,12 @@
     function exportMarkdown() {
       const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
       let md = `# ${root.text}\n`;
-      if (root.saarNotes) md += `> ${root.saarNotes}\n`;
+      if (root.notes) md += `> ${root.notes}\n`;
       md += `\n`;
       function walk(parentId, depth) {
         state.nodes.filter(n => n.parentId === parentId).forEach(c => {
           md += `${'  '.repeat(depth)}- **${c.text.replace(/\n/g, ' ')}**\n`;
-          if (c.saarNotes) md += `${'  '.repeat(depth + 1)}_Saar:_ ${c.saarNotes}\n`;
+          if (c.notes) md += `${'  '.repeat(depth + 1)}_Note:_ ${c.notes}\n`;
           walk(c.id, depth + 1);
         });
       }
@@ -2386,56 +2405,6 @@
       reader.readAsText(file);
     }
 
-    function generateAndDownloadPWAIcons() {
-      [192, 512].forEach(size => {
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const g = c.getContext('2d');
-        const s = size / 512;
-        g.scale(s, s);
-
-        g.fillStyle = '#FFFFFF';
-        g.fillRect(0, 0, 512, 512);
-
-        g.beginPath();
-        g.arc(256, 256, 196, 0, Math.PI * 2);
-        g.strokeStyle = '#DCE1EB';
-        g.lineWidth = 6;
-        g.stroke();
-
-        const pts = [[136,136],[256,136],[376,136],[136,256],[376,256],[136,376],[256,376],[376,376]];
-        g.strokeStyle = 'rgba(255, 85, 57, 0.65)';
-        g.lineWidth = 4;
-        pts.forEach(([px, py]) => {
-          g.beginPath();
-          g.moveTo(256, 256);
-          g.lineTo(px, py);
-          g.stroke();
-        });
-
-        g.fillStyle = '#002870';
-        pts.forEach(([px, py]) => {
-          g.beginPath();
-          g.arc(px, py, 20, 0, Math.PI * 2);
-          g.fill();
-        });
-
-        g.beginPath();
-        g.arc(256, 256, 30, 0, Math.PI * 2);
-        g.fillStyle = '#FF5539';
-        g.fill();
-
-        c.toBlob(blob => {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = `icon-${size}.png`;
-          a.click();
-        }, 'image/png');
-      });
-      setSyncStatus('PWA PNG ICONS DOWNLOADED');
-    }
-
     function getRootSlug() {
       const root = state.nodes.find(n => !n.parentId) || { text: 'sutramandal' };
       return root.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sutramandal';
@@ -2453,7 +2422,7 @@
     loadInitialLocalState();
     updateFileHeader();
     updateFormatToolbarState();
-    syncSaarPanelWithSelection();
+    syncNotePanelWithSelection();
     resizeCanvas();
   </script>
 </body>
