@@ -44,19 +44,6 @@
       --font-telemetry: 'Space Mono', monospace;
     }
 
-    body.theme-warm {
-      --canvas-bg: #F7F5F0;
-      --surface-bg: #EFECE6;
-      --stone-border: #DCD7CD;
-      --graphite-ink: #1C1B18;
-      --muted-ash: #6E6A63;
-      --brand-navy: #1C1B18;
-      --brand-coral: #C84B31;
-      --brand-cobalt: #3B4E6B;
-      --brand-teal: #4A6B5D;
-      --brand-amber: #D9822B;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -81,8 +68,7 @@
       left: 10px;
       right: 10px;
       min-height: 52px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: var(--canvas-bg);
       border: 1px solid var(--stone-border);
       border-radius: 4px;
       display: flex;
@@ -92,11 +78,7 @@
       z-index: 100;
       flex-wrap: wrap;
       gap: 6px;
-      box-shadow: 0 4px 14px rgba(0, 40, 112, 0.06);
-    }
-
-    body.theme-warm .topbar {
-      background: rgba(247, 245, 240, 0.96);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
     }
 
     .brand-cluster {
@@ -122,7 +104,7 @@
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: 0.01em;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
     }
 
     .brand-sub {
@@ -141,7 +123,7 @@
       border: 1px solid var(--stone-border);
       padding: 3px 8px;
       border-radius: 3px;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       margin-left: 4px;
     }
 
@@ -158,7 +140,7 @@
       letter-spacing: 0.02em;
       text-transform: uppercase;
       background: var(--surface-bg);
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       border: 1px solid var(--stone-border);
       padding: 5px 8px;
       border-radius: 3px;
@@ -171,14 +153,14 @@
     }
 
     .btn:hover {
-      border-color: var(--brand-navy);
-      background: #EBF0F7;
+      border-color: var(--graphite-ink);
+      filter: brightness(0.96);
     }
 
     .btn.active {
-      background: var(--brand-navy);
+      background: var(--brand-coral);
       color: #FFFFFF;
-      border-color: var(--brand-navy);
+      border-color: var(--brand-coral);
     }
 
     .btn-primary {
@@ -189,18 +171,13 @@
     }
 
     .btn-primary:hover {
-      background: #E04328;
-      border-color: #E04328;
+      filter: brightness(0.92);
     }
 
     .btn-ink {
       background: var(--brand-navy);
       color: #FFFFFF;
       border-color: var(--brand-navy);
-    }
-
-    .btn-ink:hover {
-      background: #001B4D;
     }
 
     .btn-edit {
@@ -245,13 +222,25 @@
       height: 14px;
       border-radius: 3px;
       cursor: pointer;
-      border: 1.5px solid rgba(0,0,0,0.15);
+      border: 1.5px solid rgba(0,0,0,0.2);
       transition: transform 0.12s ease;
     }
 
     .swatch:hover {
       transform: scale(1.2);
-      border-color: var(--brand-navy);
+      border-color: var(--graphite-ink);
+    }
+
+    .palette-select {
+      font-family: var(--font-telemetry);
+      font-size: 0.62rem;
+      background: var(--canvas-bg);
+      color: var(--graphite-ink);
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      padding: 3px 5px;
+      cursor: pointer;
+      outline: none;
     }
 
     .format-group {
@@ -268,7 +257,7 @@
       font-family: var(--font-telemetry);
       font-size: 0.63rem;
       background: transparent;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       border: none;
       padding: 4px 6px;
       border-radius: 2px;
@@ -276,7 +265,7 @@
     }
 
     .fmt-btn:hover {
-      background: rgba(0, 40, 112, 0.08);
+      background: rgba(128, 128, 128, 0.15);
     }
 
     .fmt-btn.active {
@@ -294,10 +283,10 @@
       right: 0;
       top: calc(100% + 6px);
       background: var(--canvas-bg);
-      border: 1.5px solid var(--brand-navy);
+      border: 1.5px solid var(--graphite-ink);
       border-radius: 4px;
       min-width: 265px;
-      box-shadow: 0 10px 28px rgba(0, 40, 112, 0.15);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
       z-index: 250;
       padding: 6px 0;
     }
@@ -314,7 +303,7 @@
       padding: 8px 14px;
       font-family: var(--font-telemetry);
       font-size: 0.68rem;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       cursor: pointer;
       display: flex;
       justify-content: space-between;
@@ -337,6 +326,74 @@
       margin: 4px 0;
     }
 
+    /* Pinned Map Title Box on Canvas */
+    #map-title-box {
+      position: fixed;
+      top: 74px;
+      left: 14px;
+      z-index: 95;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      border-left: 4px solid var(--brand-coral);
+      border-radius: 4px;
+      padding: 8px 12px;
+      min-width: 220px;
+      max-width: 360px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    #map-title-input {
+      font-family: var(--font-header);
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--graphite-ink);
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #map-subtitle-input {
+      font-family: var(--font-telemetry);
+      font-size: 0.64rem;
+      color: var(--muted-ash);
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #map-title-input:focus, #map-subtitle-input:focus {
+      border-bottom: 1px dashed var(--brand-coral);
+    }
+
+    /* Reparenting Banner */
+    #reparent-banner {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 260;
+      background: var(--brand-coral);
+      color: #FFFFFF;
+      font-family: var(--font-telemetry);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
     #canvas-container {
       width: 100vw;
       height: 100vh;
@@ -348,6 +405,10 @@
 
     #canvas-container.dragging {
       cursor: grabbing;
+    }
+
+    #canvas-container.reparenting {
+      cursor: crosshair;
     }
 
     #mindmap-canvas {
@@ -366,9 +427,10 @@
       padding: 4px 6px;
       gap: 4px;
       align-items: center;
-      box-shadow: 0 6px 18px rgba(0, 40, 112, 0.24);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
       transform: translate(-50%, -100%);
       pointer-events: auto;
+      flex-wrap: wrap;
     }
 
     .ctx-btn {
@@ -413,7 +475,7 @@
       border: 2px solid var(--brand-coral);
       border-radius: 4px;
       padding: 8px;
-      box-shadow: 0 10px 30px rgba(0, 40, 112, 0.22);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
       gap: 6px;
       transform: translate(-50%, -50%);
       min-width: 260px;
@@ -422,8 +484,8 @@
     #node-editor {
       font-family: var(--font-body);
       font-size: 1rem;
-      color: var(--brand-navy);
-      background: #FFFFFF;
+      color: var(--graphite-ink);
+      background: var(--surface-bg);
       border: 1px solid var(--stone-border);
       border-radius: 3px;
       padding: 8px 10px;
@@ -451,15 +513,15 @@
     /* Node Note Side-Panel */
     #note-panel {
       position: fixed;
-      top: 72px;
+      top: 74px;
       right: 12px;
       bottom: 54px;
       width: 340px;
       max-width: calc(100vw - 24px);
       background: var(--canvas-bg);
-      border: 1.5px solid var(--brand-navy);
+      border: 1.5px solid var(--graphite-ink);
       border-radius: 4px;
-      box-shadow: 0 12px 32px rgba(0, 40, 112, 0.16);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
       z-index: 210;
       display: none;
       flex-direction: column;
@@ -508,7 +570,7 @@
       padding: 6px 8px;
       background: var(--surface-bg);
       border-left: 3px solid var(--brand-coral);
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       font-weight: 700;
     }
 
@@ -520,8 +582,8 @@
       font-family: var(--font-narrative);
       font-size: 1.08rem;
       line-height: 1.5;
-      color: var(--brand-navy);
-      background: #FFFFFF;
+      color: var(--graphite-ink);
+      background: var(--surface-bg);
       border: 1px solid var(--stone-border);
       border-radius: 3px;
       resize: none;
@@ -550,7 +612,7 @@
 
     .control-pill {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.94);
+      background: var(--canvas-bg);
       border: 1px solid var(--stone-border);
       border-radius: 4px;
       padding: 4px 10px;
@@ -580,12 +642,12 @@
 
     .drive-modal {
       background: var(--canvas-bg);
-      border: 1.5px solid var(--brand-navy);
+      border: 1.5px solid var(--graphite-ink);
       border-radius: 6px;
       width: 100%;
       max-width: 620px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 40, 112, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -604,7 +666,7 @@
       font-family: var(--font-header);
       font-size: 1.25rem;
       font-weight: 800;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
     }
 
     .folder-bar {
@@ -623,7 +685,7 @@
     .breadcrumb-path {
       font-family: var(--font-telemetry);
       font-size: 0.68rem;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       font-weight: 700;
     }
 
@@ -645,10 +707,10 @@
       padding: 8px 12px;
       font-family: var(--font-body);
       font-size: 0.95rem;
-      background: #FFFFFF;
+      background: var(--surface-bg);
       border: 1px solid var(--stone-border);
       border-radius: 3px;
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       user-select: text;
       -webkit-user-select: text;
     }
@@ -687,10 +749,10 @@
       font-family: var(--font-telemetry);
       font-size: 0.63rem;
       text-transform: uppercase;
-      background: #E6ECF5;
+      background: rgba(128, 128, 128, 0.12);
       padding: 6px 10px;
       border-bottom: 1px solid var(--stone-border);
-      color: var(--brand-navy);
+      color: var(--graphite-ink);
       font-weight: 700;
     }
 
@@ -712,7 +774,7 @@
     }
 
     .file-row:hover {
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(128, 128, 128, 0.08);
     }
 
     .file-meta {
@@ -728,6 +790,7 @@
       .topbar { padding: 5px 8px; }
       .btn { padding: 4px 6px; font-size: 0.6rem; }
       #note-panel { width: calc(100vw - 20px); right: 10px; }
+      #map-title-box { top: 108px; max-width: 240px; padding: 6px 9px; }
     }
   </style>
 </head>
@@ -767,12 +830,14 @@
 
       <div class="divider-v"></div>
 
-      <!-- Node Operations -->
-      <button class="btn btn-edit" onclick="editSelectedNode()" title="Edit Selected Node Text [E / F2 / Double-Click]">✎ Edit</button>
+      <!-- Node & Floating Sticky Operations -->
+      <button class="btn btn-edit" onclick="editSelectedItem()" title="Edit Selected Node or Sticky Note [E / F2 / Double-Click]">✎ Edit</button>
       <button class="btn" onclick="addChildNode()" title="Add Child Node [Tab]">+ Child</button>
       <button class="btn" onclick="addSiblingNode()" title="Add Sibling Node [Enter]">+ Sibling</button>
+      <button class="btn" id="btnReparent" onclick="startReparentMode()" title="Reassign Selected Node to Another Parent Node [R]">🔗 Link</button>
+      <button class="btn" onclick="addFloatingNote()" title="Add Floating Sticky Note Anywhere on Canvas">+ Sticky</button>
       <button class="btn" onclick="toggleCollapseSelected()" title="Collapse / Expand Branch [C]">Fold</button>
-      <button class="btn btn-note" id="btnNoteToggle" onclick="toggleNotePanel()" title="Open Node Notes">📝 Note</button>
+      <button class="btn btn-note" id="btnNoteToggle" onclick="toggleNotePanel()" title="Open Node Notes Drawer">📝 Note</button>
 
       <div class="divider-v"></div>
 
@@ -801,15 +866,22 @@
         <button class="fmt-btn" id="valignBottom" onclick="setVerticalAlign('bottom')" title="Vertical Align Bottom">⤓</button>
       </div>
 
-      <!-- 5-Color Swatches -->
-      <div class="swatch-group" id="swatchBar" title="Click: Set Node Color | Shift+Click: Toggle Solid Fill">
-        <span class="swatch" style="background:#002870" onclick="setNodeColor('#002870', event)" title="Navy (#002870)"></span>
-        <span class="swatch" style="background:#FF5539" onclick="setNodeColor('#FF5539', event)" title="Coral (#FF5539)"></span>
-        <span class="swatch" style="background:#1C38F5" onclick="setNodeColor('#1C38F5', event)" title="Cobalt (#1C38F5)"></span>
-        <span class="swatch" style="background:#00B290" onclick="setNodeColor('#00B290', event)" title="Teal (#00B290)"></span>
-        <span class="swatch" style="background:#FFB600" onclick="setNodeColor('#FFB600', event)" title="Amber (#FFB600)"></span>
-        <button class="fmt-btn" onclick="toggleFillMode()" id="btnFillMode" title="Toggle Outline vs Solid Node Fill">◐</button>
-        <button class="fmt-btn" onclick="switchThemePalette()" id="btnPaletteSwitch" title="Switch Light vs Warm Paper Theme">🎨</button>
+      <!-- Multi-Palette Collection & 5-Color Swatches -->
+      <div class="swatch-group" id="swatchBar" title="Choose Theme Collection & Node Accent Color (Shift+Click swatch to toggle solid fill)">
+        <select id="paletteSelect" class="palette-select" onchange="applyPaletteTheme(this.value, true)" title="Select Theme & Color Collection">
+          <option value="brand">Navy &amp; Coral</option>
+          <option value="warm">Warm Paper</option>
+          <option value="cobalt">Slate &amp; Cobalt</option>
+          <option value="midnight">Midnight Dark</option>
+          <option value="botanical">Botanical Sage</option>
+          <option value="monochrome">Monochrome</option>
+        </select>
+        <span class="swatch" style="background:#002870" onclick="setItemColor('#002870', event)"></span>
+        <span class="swatch" style="background:#FF5539" onclick="setItemColor('#FF5539', event)"></span>
+        <span class="swatch" style="background:#1C38F5" onclick="setItemColor('#1C38F5', event)"></span>
+        <span class="swatch" style="background:#00B290" onclick="setItemColor('#00B290', event)"></span>
+        <span class="swatch" style="background:#FFB600" onclick="setItemColor('#FFB600', event)"></span>
+        <button class="fmt-btn" onclick="toggleFillMode()" id="btnFillMode" title="Toggle Outline vs Solid Fill">◐</button>
       </div>
 
       <div class="divider-v"></div>
@@ -847,20 +919,33 @@
     </div>
   </header>
 
-  <!-- Floating Contextual Quick-Action Pill Above Selected Node -->
-  <div id="node-context-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-    <button class="ctx-btn" onclick="editSelectedNode(event)" title="Edit Text">✎ Edit</button>
-    <button class="ctx-btn" onclick="addChildNode(event)" title="Add Child">+ Child</button>
-    <button class="ctx-btn" onclick="addSiblingNode(event)" title="Add Sibling">+ Sibling</button>
-    <button class="ctx-btn" onclick="toggleNotePanel(event)" title="Open Node Notes">📝 Note</button>
-    <button class="ctx-btn" onclick="toggleCollapseSelected(event)" title="Fold / Unfold">Fold</button>
-    <button class="ctx-btn ctx-btn-danger" onclick="deleteSelectedNode(event)" title="Delete Node">🗑</button>
-    <button class="ctx-btn ctx-btn-close" onclick="dismissContextBar(event)" title="Hide Toolbar (Keep Node)">✕</button>
+  <!-- Pinned Canvas Map Title & Subtitle Box -->
+  <div id="map-title-box" onpointerdown="event.stopPropagation()">
+    <input type="text" id="map-title-input" value="Untitled Mindmap" placeholder="Enter Map Title..." />
+    <input type="text" id="map-subtitle-input" value="Spatial Overview & Key Relationships" placeholder="Add map subtitle or context..." />
   </div>
 
-  <!-- Inline Multi-Line Node Text Editor -->
+  <!-- Reparenting Mode Instruction Banner -->
+  <div id="reparent-banner">
+    <span id="reparent-text">🔗 Click the target node to attach this branch under it</span>
+    <button class="ctx-btn ctx-btn-close" onclick="cancelReparentMode()">Cancel [Esc]</button>
+  </div>
+
+  <!-- Floating Contextual Quick-Action Pill Above Selected Node or Sticky Note -->
+  <div id="node-context-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+    <button class="ctx-btn" onclick="editSelectedItem(event)" title="Edit Text">✎ Edit</button>
+    <button class="ctx-btn" id="ctxAddChild" onclick="addChildNode(event)" title="Add Child">+ Child</button>
+    <button class="ctx-btn" id="ctxAddSibling" onclick="addSiblingNode(event)" title="Add Sibling">+ Sibling</button>
+    <button class="ctx-btn" id="ctxReparent" onclick="startReparentMode(event)" title="Reassign Parent Node">🔗 Link</button>
+    <button class="ctx-btn" id="ctxNote" onclick="toggleNotePanel(event)" title="Open Node Notes">📝 Note</button>
+    <button class="ctx-btn" id="ctxFold" onclick="toggleCollapseSelected(event)" title="Fold / Unfold">Fold</button>
+    <button class="ctx-btn ctx-btn-danger" onclick="deleteSelectedItem(event)" title="Delete">🗑</button>
+    <button class="ctx-btn ctx-btn-close" onclick="dismissContextBar(event)" title="Hide Toolbar">✕</button>
+  </div>
+
+  <!-- Inline Multi-Line Node & Sticky Text Editor -->
   <div id="node-editor-wrapper" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-    <textarea id="node-editor" rows="3" placeholder="Enter node text... (Shift+Enter for new line)"></textarea>
+    <textarea id="node-editor" rows="3" placeholder="Enter text... (Shift+Enter for new line)"></textarea>
     <div class="editor-footer">
       <span class="editor-hint">Enter = Save • Shift+Enter = Line Break • Esc = Cancel</span>
       <div style="display:flex; gap:6px;">
@@ -950,7 +1035,7 @@
   <!-- Bottom Telemetry, Privacy Link & Zoom Bar -->
   <footer class="bottom-bar">
     <div class="control-pill">
-      <span id="telemetry-status">NODES: 4 | HOUSE PALETTE</span>
+      <span id="telemetry-status">NODES: 4 | STICKIES: 0 | NAVY &amp; CORAL</span>
       <span>•</span>
       <span id="sync-status">READY (.MM NATIVE)</span>
       <span>•</span>
@@ -1006,11 +1091,11 @@
     });
 
     /**************************************************************
-     * 2. SUTRAMANDAL STATE, PALETTES & MULTI-LINE RENDER ENGINE
+     * 2. SUTRAMANDAL STATE, 6 PALETTE COLLECTIONS & STICKY NOTES
      **************************************************************/
-    const STORAGE_KEY_MM = 'sutramandal_native_mm_v2';
-    const STORAGE_KEY_META = 'sutramandal_meta_v2';
-    const LEGACY_STORAGE_KEY = 'sutramandal_state_v1';
+    const STORAGE_KEY_MM = 'sutramandal_native_mm_v3';
+    const STORAGE_KEY_META = 'sutramandal_meta_v3';
+    const LEGACY_STORAGE_KEY = 'sutramandal_native_mm_v2';
 
     const canvas = document.getElementById('mindmap-canvas');
     const ctx = canvas.getContext('2d');
@@ -1021,33 +1106,107 @@
 
     const PALETTES = {
       brand: {
-        name: 'HOUSE PALETTE',
+        name: 'NAVY & CORAL',
         canvasBg: '#FFFFFF',
+        surfaceBg: '#F7F8FA',
         nodeFill: '#F7F8FA',
         rootFill: '#002870',
-        rootText: '#FFFFFF',
         ink: '#002870',
         ash: '#5A657D',
         border: '#DCE1EB',
+        navy: '#002870',
+        coral: '#FF5539',
+        cobalt: '#1C38F5',
+        teal: '#00B290',
+        amber: '#FFB600',
         swatches: ['#002870', '#FF5539', '#1C38F5', '#00B290', '#FFB600']
       },
       warm: {
         name: 'WARM PAPER',
         canvasBg: '#F7F5F0',
+        surfaceBg: '#EFECE6',
         nodeFill: '#EFECE6',
         rootFill: '#1C1B18',
-        rootText: '#F7F5F0',
         ink: '#1C1B18',
         ash: '#6E6A63',
         border: '#DCD7CD',
+        navy: '#1C1B18',
+        coral: '#C84B31',
+        cobalt: '#3B4E6B',
+        teal: '#4A6B5D',
+        amber: '#D9822B',
         swatches: ['#C84B31', '#D9822B', '#C59B27', '#4A6B5D', '#3B4E6B']
+      },
+      cobalt: {
+        name: 'SLATE & COBALT',
+        canvasBg: '#F8FAFC',
+        surfaceBg: '#EFF4FA',
+        nodeFill: '#FFFFFF',
+        rootFill: '#0F172A',
+        ink: '#0F172A',
+        ash: '#475569',
+        border: '#CBD5E1',
+        navy: '#0F172A',
+        coral: '#2563EB',
+        cobalt: '#4F46E5',
+        teal: '#0D9488',
+        amber: '#EA580C',
+        swatches: ['#0F172A', '#2563EB', '#4F46E5', '#0D9488', '#EA580C']
+      },
+      midnight: {
+        name: 'MIDNIGHT DARK',
+        canvasBg: '#0B1120',
+        surfaceBg: '#162033',
+        nodeFill: '#1E293B',
+        rootFill: '#38BDF8',
+        ink: '#F1F5F9',
+        ash: '#94A3B8',
+        border: '#334155',
+        navy: '#1E293B',
+        coral: '#F97316',
+        cobalt: '#38BDF8',
+        teal: '#34D399',
+        amber: '#FBBF24',
+        swatches: ['#38BDF8', '#F97316', '#A855F7', '#34D399', '#FBBF24']
+      },
+      botanical: {
+        name: 'BOTANICAL SAGE',
+        canvasBg: '#F4F7F4',
+        surfaceBg: '#E7EFE8',
+        nodeFill: '#FFFFFF',
+        rootFill: '#1E3A2F',
+        ink: '#1E3A2F',
+        ash: '#526B5E',
+        border: '#C9D8CC',
+        navy: '#1E3A2F',
+        coral: '#C2593F',
+        cobalt: '#2B5B6C',
+        teal: '#3B7A57',
+        amber: '#D97706',
+        swatches: ['#1E3A2F', '#3B7A57', '#D97706', '#C2593F', '#2B5B6C']
+      },
+      monochrome: {
+        name: 'MONOCHROME',
+        canvasBg: '#FFFFFF',
+        surfaceBg: '#F4F4F5',
+        nodeFill: '#FAFAFA',
+        rootFill: '#111827',
+        ink: '#111827',
+        ash: '#52525B',
+        border: '#D4D4D8',
+        navy: '#111827',
+        coral: '#3F3F46',
+        cobalt: '#52525B',
+        teal: '#71717A',
+        amber: '#A1A1AA',
+        swatches: ['#111827', '#3F3F46', '#52525B', '#71717A', '#A1A1AA']
       }
     };
 
     let activePaletteKey = 'brand';
 
     function currentPalette() {
-      return PALETTES[activePaletteKey];
+      return PALETTES[activePaletteKey] || PALETTES.brand;
     }
 
     function normalizeNode(n, idx = 0) {
@@ -1069,8 +1228,26 @@
         wrap: n.wrap !== undefined ? Boolean(n.wrap) : true,
         maxWidth: Number(n.maxWidth) || 220,
         customHeight: Number(n.customHeight) || 0,
-        notes: n.notes || n.saarNotes || '',
+        notes: n.notes || '',
         collapsed: Boolean(n.collapsed ?? false)
+      };
+    }
+
+    function normalizeSticky(s, idx = 0) {
+      return {
+        id: s.id || ('sticky_' + Date.now() + '_' + idx),
+        text: s.text || 'Floating Note\nDouble-click to edit',
+        x: typeof s.x === 'number' ? s.x : -220,
+        y: typeof s.y === 'number' ? s.y : -140,
+        accent: s.accent || '#FFB600',
+        fontSize: Number(s.fontSize) || 14,
+        bold: Boolean(s.bold ?? false),
+        italic: Boolean(s.italic ?? false),
+        underline: Boolean(s.underline ?? false),
+        textAlign: s.textAlign || 'left',
+        verticalAlign: s.verticalAlign || 'top',
+        wrap: true,
+        maxWidth: Number(s.maxWidth) || 210
       };
     }
 
@@ -1082,8 +1259,13 @@
     ];
 
     let state = {
+      mapTitle: 'Untitled Mindmap',
+      mapSubtitle: 'Spatial Overview & Key Relationships',
       nodes: DEFAULT_NODES(),
+      stickies: [],
       selectedId: 'root',
+      selectedType: 'node', // 'node' | 'sticky'
+      reparentSourceId: null,
       contextBarHidden: false,
       panX: window.innerWidth / 2,
       panY: window.innerHeight / 2,
@@ -1095,24 +1277,43 @@
     let historyStack = [];
     let redoStack = [];
 
+    function snapshotState() {
+      return JSON.stringify({
+        mapTitle: state.mapTitle,
+        mapSubtitle: state.mapSubtitle,
+        nodes: state.nodes,
+        stickies: state.stickies
+      });
+    }
+
     function pushHistory() {
-      historyStack.push(JSON.stringify(state.nodes));
+      historyStack.push(snapshotState());
       if (historyStack.length > 40) historyStack.shift();
       redoStack = [];
     }
 
     function undo() {
       if (!historyStack.length) return;
-      redoStack.push(JSON.stringify(state.nodes));
-      state.nodes = JSON.parse(historyStack.pop()).map(normalizeNode);
+      redoStack.push(snapshotState());
+      const prev = JSON.parse(historyStack.pop());
+      state.mapTitle = prev.mapTitle || 'Untitled Mindmap';
+      state.mapSubtitle = prev.mapSubtitle || '';
+      state.nodes = (prev.nodes || []).map(normalizeNode);
+      state.stickies = (prev.stickies || []).map(normalizeSticky);
+      syncMapTitleInputs();
       saveState(false);
       render();
     }
 
     function redo() {
       if (!redoStack.length) return;
-      historyStack.push(JSON.stringify(state.nodes));
-      state.nodes = JSON.parse(redoStack.pop()).map(normalizeNode);
+      historyStack.push(snapshotState());
+      const next = JSON.parse(redoStack.pop());
+      state.mapTitle = next.mapTitle || 'Untitled Mindmap';
+      state.mapSubtitle = next.mapSubtitle || '';
+      state.nodes = (next.nodes || []).map(normalizeNode);
+      state.stickies = (next.stickies || []).map(normalizeSticky);
+      syncMapTitleInputs();
       saveState(false);
       render();
     }
@@ -1175,7 +1376,11 @@
           children.map(buildMMNode).join('\n') + `\n</node>`;
       }
 
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SM_PALETTE="${activePaletteKey}">\n${buildMMNode(root)}\n</map>`;
+      const stickyTags = (state.stickies || []).map(st =>
+        `<sm_sticky ID="${escapeXML(st.id)}" TEXT="${escapeXML(st.text)}" X="${Math.round(st.x)}" Y="${Math.round(st.y)}" COLOR="${escapeXML(st.accent)}" SIZE="${st.fontSize}" BOLD="${st.bold}" ITALIC="${st.italic}" UNDERLINE="${st.underline}" ALIGN="${st.textAlign}" VALIGN="${st.verticalAlign}" MAXW="${st.maxWidth}" />`
+      ).join('\n');
+
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SM_PALETTE="${activePaletteKey}" SM_TITLE="${escapeXML(state.mapTitle)}" SM_SUBTITLE="${escapeXML(state.mapSubtitle)}">\n${buildMMNode(root)}\n${stickyTags}\n</map>`;
     }
 
     function parseMMToNodes(xmlString) {
@@ -1184,6 +1389,9 @@
       const mapEl = xmlDoc.querySelector('map');
       const savedPal = mapEl && (mapEl.getAttribute('SM_PALETTE') || mapEl.getAttribute('SUTRA_PALETTE'));
       if (savedPal && PALETTES[savedPal]) applyPaletteTheme(savedPal, false);
+
+      const savedTitle = mapEl && mapEl.getAttribute('SM_TITLE');
+      const savedSub = mapEl && mapEl.getAttribute('SM_SUBTITLE');
 
       const rootElem = xmlDoc.querySelector('map > node') || xmlDoc.querySelector('body > outline');
       if (!rootElem) return null;
@@ -1224,11 +1432,50 @@
       }
 
       traverse(rootElem, null, 0, 0);
+
+      const importedStickies = Array.from(xmlDoc.querySelectorAll('map > sm_sticky')).map((el, idx) =>
+        normalizeSticky({
+          id: el.getAttribute('ID') || ('sticky_' + idx),
+          text: unescapeXML(el.getAttribute('TEXT') || 'Note'),
+          x: Number(el.getAttribute('X') || -200),
+          y: Number(el.getAttribute('Y') || -120),
+          accent: el.getAttribute('COLOR') || '#FFB600',
+          fontSize: Number(el.getAttribute('SIZE') || 14),
+          bold: el.getAttribute('BOLD') === 'true',
+          italic: el.getAttribute('ITALIC') === 'true',
+          underline: el.getAttribute('UNDERLINE') === 'true',
+          textAlign: el.getAttribute('ALIGN') || 'left',
+          verticalAlign: el.getAttribute('VALIGN') || 'top',
+          maxWidth: Number(el.getAttribute('MAXW') || 210)
+        }, idx)
+      );
+
+      if (imported.length) {
+        state.mapTitle = unescapeXML(savedTitle || imported[0].text || 'Untitled Mindmap');
+        state.mapSubtitle = savedSub !== null ? unescapeXML(savedSub) : 'Spatial Overview & Key Relationships';
+        state.stickies = importedStickies;
+        syncMapTitleInputs();
+      }
       return imported.length ? imported : null;
     }
 
+    function syncMapTitleInputs() {
+      document.getElementById('map-title-input').value = state.mapTitle || '';
+      document.getElementById('map-subtitle-input').value = state.mapSubtitle || '';
+    }
+
+    document.getElementById('map-title-input').addEventListener('input', (e) => {
+      state.mapTitle = e.target.value;
+      saveState(false);
+    });
+
+    document.getElementById('map-subtitle-input').addEventListener('input', (e) => {
+      state.mapSubtitle = e.target.value;
+      saveState(false);
+    });
+
     function loadInitialLocalState() {
-      const savedMM = localStorage.getItem(STORAGE_KEY_MM);
+      const savedMM = localStorage.getItem(STORAGE_KEY_MM) || localStorage.getItem(LEGACY_STORAGE_KEY);
       const savedMeta = localStorage.getItem(STORAGE_KEY_META);
       if (savedMeta) {
         try {
@@ -1245,17 +1492,7 @@
           return;
         }
       }
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        try {
-          const parsed = JSON.parse(legacy);
-          if (parsed.nodes && parsed.nodes.length) {
-            state.nodes = parsed.nodes.map(normalizeNode);
-            state.driveFileId = parsed.driveFileId || null;
-            state.driveFileName = parsed.driveFileName || null;
-          }
-        } catch (e) {}
-      }
+      syncMapTitleInputs();
     }
 
     function updateFileHeader() {
@@ -1272,7 +1509,8 @@
         driveFileName: state.driveFileName,
         palette: activePaletteKey
       }));
-      document.getElementById('telemetry-status').textContent = `NODES: ${state.nodes.length} | ${currentPalette().name}`;
+      document.getElementById('telemetry-status').textContent =
+        `NODES: ${state.nodes.length} | STICKIES: ${state.stickies.length} | ${currentPalette().name}`;
       updateFileHeader();
       updateFormatToolbarState();
       syncNotePanelWithSelection();
@@ -1295,27 +1533,28 @@
     }
 
     /**************************************************************
-     * 4. MULTI-WORD AUTO-WRAP, 0.1-IN PADDING & ALIGNMENT ENGINE
+     * 4. MULTI-WORD AUTO-WRAP, PADDING, ALIGNMENT & STICKY ENGINE
      **************************************************************/
     const INTERNAL_PAD = 9.6;
 
-    function getNodeFontString(node) {
-      const isRoot = !node.parentId;
-      const style = node.italic ? 'italic ' : '';
-      const weight = node.bold ? (isRoot ? '900 ' : '700 ') : '400 ';
-      const size = `${node.fontSize || (isRoot ? 20 : 16)}px `;
-      return `${style}${weight}${size}"Roboto", sans-serif`;
+    function getNodeFontString(item, isSticky = false) {
+      const isRoot = !isSticky && !item.parentId;
+      const style = item.italic ? 'italic ' : '';
+      const weight = item.bold ? (isRoot ? '900 ' : '700 ') : '400 ';
+      const size = `${item.fontSize || (isSticky ? 14 : (isRoot ? 20 : 16))}px `;
+      const family = isSticky ? '"EB Garamond", Georgia, serif' : '"Roboto", sans-serif';
+      return `${style}${weight}${size}${family}`;
     }
 
-    function computeNodeLayout(ctxTarget, node) {
+    function computeItemLayout(ctxTarget, item, isSticky = false) {
       ctxTarget.save();
-      ctxTarget.font = getNodeFontString(node);
+      ctxTarget.font = getNodeFontString(item, isSticky);
 
-      const rawText = (node.text || 'Untitled').trim();
+      const rawText = (item.text || 'Untitled').trim();
       const paragraphs = rawText.split('\n');
       const allWords = rawText.split(/\s+/).filter(Boolean);
-      const shouldWrap = node.wrap !== false && (allWords.length >= 2 || paragraphs.length > 1);
-      const maxTextWidth = shouldWrap ? (node.maxWidth || 210) : 9999;
+      const shouldWrap = isSticky || (item.wrap !== false && (allWords.length >= 2 || paragraphs.length > 1));
+      const maxTextWidth = shouldWrap ? (item.maxWidth || 210) : 9999;
 
       const lines = [];
       paragraphs.forEach(para => {
@@ -1351,22 +1590,86 @@
         });
       });
 
-      const lineHeight = Math.round((node.fontSize || 16) * 1.32);
+      const lineHeight = Math.round((item.fontSize || (isSticky ? 14 : 16)) * 1.35);
       const maxLineW = lines.reduce((m, l) => Math.max(m, l.width), 0);
-      const dotAllowance = 18;
-      const contentW = Math.max(maxLineW, 64);
+      const dotAllowance = isSticky ? 0 : 18;
+      const contentW = Math.max(maxLineW, isSticky ? 140 : 64);
       const totalTextH = lines.length * lineHeight;
 
-      const w = Math.max(contentW + INTERNAL_PAD * 2 + dotAllowance, 108);
-      const h = Math.max(totalTextH + INTERNAL_PAD * 2, node.customHeight || (node.parentId ? 40 : 48));
+      const w = Math.max(contentW + INTERNAL_PAD * 2 + dotAllowance, isSticky ? 165 : 108);
+      const h = Math.max(totalTextH + INTERNAL_PAD * 2 + (isSticky ? 16 : 0), isSticky ? 74 : (item.parentId ? 40 : 48));
 
       ctxTarget.restore();
       return { w, h, lines, lineHeight, totalTextH, maxLineW, dotAllowance };
     }
 
-    function measureNode(ctxTarget, node) {
-      const { w, h } = computeNodeLayout(ctxTarget, node);
+    function measureItem(ctxTarget, item, isSticky = false) {
+      const { w, h } = computeItemLayout(ctxTarget, item, isSticky);
       return { w, h };
+    }
+
+    function drawFormattedLines(ctxTarget, item, layout, rx, ry, isSticky, textHex) {
+      const { w, h, lines, lineHeight, totalTextH, dotAllowance } = layout;
+      const topOffset = isSticky ? 14 : 0;
+      const textLeft = rx + INTERNAL_PAD + dotAllowance;
+      const textRight = rx + w - INTERNAL_PAD;
+      const textAreaW = textRight - textLeft;
+
+      let startY = item.y + topOffset / 2 - totalTextH / 2 + lineHeight / 2;
+      if (item.verticalAlign === 'top') {
+        startY = ry + INTERNAL_PAD + topOffset + lineHeight / 2;
+      } else if (item.verticalAlign === 'bottom') {
+        startY = ry + h - INTERNAL_PAD - totalTextH + lineHeight / 2;
+      }
+
+      ctxTarget.font = getNodeFontString(item, isSticky);
+      ctxTarget.fillStyle = textHex;
+      ctxTarget.textBaseline = 'middle';
+
+      lines.forEach((lineObj, idx) => {
+        const ly = startY + idx * lineHeight;
+        const isLastLine = idx === lines.length - 1;
+        const align = item.textAlign || (isSticky ? 'left' : 'center');
+
+        let drawX = textLeft + textAreaW / 2;
+        if (align === 'left' || (align === 'justify' && (isLastLine || lineObj.words.length <= 1))) {
+          ctxTarget.textAlign = 'left';
+          drawX = textLeft;
+          ctxTarget.fillText(lineObj.text, drawX, ly);
+        } else if (align === 'right') {
+          ctxTarget.textAlign = 'right';
+          drawX = textRight;
+          ctxTarget.fillText(lineObj.text, drawX, ly);
+        } else if (align === 'justify' && lineObj.words.length > 1 && !isLastLine) {
+          ctxTarget.textAlign = 'left';
+          const totalWordsWidth = lineObj.words.reduce((acc, wStr) => acc + ctxTarget.measureText(wStr).width, 0);
+          const gap = (textAreaW - totalWordsWidth) / (lineObj.words.length - 1);
+          let cursorX = textLeft;
+          lineObj.words.forEach(wStr => {
+            ctxTarget.fillText(wStr, cursorX, ly);
+            cursorX += ctxTarget.measureText(wStr).width + gap;
+          });
+        } else {
+          ctxTarget.textAlign = 'center';
+          drawX = textLeft + textAreaW / 2;
+          ctxTarget.fillText(lineObj.text, drawX, ly);
+        }
+
+        if (item.underline && lineObj.width > 0) {
+          let ulStart = textLeft;
+          let ulWidth = lineObj.width;
+          if (align === 'center') ulStart = textLeft + (textAreaW - lineObj.width) / 2;
+          else if (align === 'right') ulStart = textRight - lineObj.width;
+          else if (align === 'justify' && !isLastLine && lineObj.words.length > 1) ulWidth = textAreaW;
+
+          ctxTarget.beginPath();
+          ctxTarget.moveTo(ulStart, ly + (item.fontSize || 16) * 0.45);
+          ctxTarget.lineTo(ulStart + ulWidth, ly + (item.fontSize || 16) * 0.45);
+          ctxTarget.strokeStyle = textHex;
+          ctxTarget.lineWidth = 1.2;
+          ctxTarget.stroke();
+        }
+      });
     }
 
     function drawMapOnContext(ctxTarget, offsetX, offsetY, scaleFactor, showSelection = true) {
@@ -1375,8 +1678,46 @@
       ctxTarget.translate(offsetX, offsetY);
       ctxTarget.scale(scaleFactor, scaleFactor);
 
-      const visibleNodes = state.nodes.filter(isNodeVisible);
+      // 1. Draw Floating Sticky Notes Layer (Background Cards)
+      (state.stickies || []).forEach(sticky => {
+        const isSelected = showSelection && state.selectedType === 'sticky' && sticky.id === state.selectedId;
+        const layout = computeItemLayout(ctxTarget, sticky, true);
+        const { w, h } = layout;
+        const rx = sticky.x - w / 2;
+        const ry = sticky.y - h / 2;
 
+        if (isSelected) {
+          ctxTarget.beginPath();
+          ctxTarget.roundRect(rx - 4, ry - 4, w + 8, h + 8, 6);
+          ctxTarget.fillStyle = 'rgba(255, 85, 57, 0.18)';
+          ctxTarget.fill();
+        }
+
+        // Soft tinted sticky card
+        ctxTarget.beginPath();
+        ctxTarget.roundRect(rx, ry, w, h, 4);
+        ctxTarget.fillStyle = activePaletteKey === 'midnight' ? '#1E293B' : '#FFFBEB';
+        ctxTarget.fill();
+        ctxTarget.lineWidth = isSelected ? 2 : 1.2;
+        ctxTarget.strokeStyle = isSelected ? pal.coral : (sticky.accent || '#FFB600');
+        ctxTarget.stroke();
+
+        // Top color accent strip
+        ctxTarget.fillStyle = sticky.accent || '#FFB600';
+        ctxTarget.fillRect(rx, ry, w, 5);
+
+        // Label badge
+        ctxTarget.font = '700 8px "Space Mono", monospace';
+        ctxTarget.fillStyle = pal.ash;
+        ctxTarget.textAlign = 'left';
+        ctxTarget.textBaseline = 'top';
+        ctxTarget.fillText('NOTE', rx + INTERNAL_PAD, ry + 8);
+
+        drawFormattedLines(ctxTarget, sticky, layout, rx, ry, true, pal.ink);
+      });
+
+      // 2. Draw Branch Connectors
+      const visibleNodes = state.nodes.filter(isNodeVisible);
       visibleNodes.forEach(node => {
         if (!node.parentId) return;
         const parent = visibleNodes.find(n => n.id === node.parentId);
@@ -1391,24 +1732,26 @@
         ctxTarget.stroke();
       });
 
+      // 3. Draw Mindmap Nodes
       visibleNodes.forEach(node => {
         const isRoot = !node.parentId;
-        const isSelected = showSelection && node.id === state.selectedId;
-        const layout = computeNodeLayout(ctxTarget, node);
-        const { w, h, lines, lineHeight, totalTextH, dotAllowance } = layout;
+        const isSelected = showSelection && state.selectedType === 'node' && node.id === state.selectedId;
+        const isReparentSource = showSelection && state.reparentSourceId === node.id;
+        const layout = computeItemLayout(ctxTarget, node, false);
+        const { w, h } = layout;
         const rx = node.x - w / 2;
         const ry = node.y - h / 2;
 
-        if (isSelected) {
+        if (isSelected || isReparentSource) {
           ctxTarget.beginPath();
           ctxTarget.roundRect(rx - 4, ry - 4, w + 8, h + 8, 6);
-          ctxTarget.fillStyle = 'rgba(255, 85, 57, 0.16)';
+          ctxTarget.fillStyle = isReparentSource ? 'rgba(28, 56, 245, 0.24)' : 'rgba(255, 85, 57, 0.16)';
           ctxTarget.fill();
         }
 
         const isSolid = node.fillMode === 'solid' || isRoot;
         const fillHex = isSolid ? (node.accent || pal.rootFill) : pal.nodeFill;
-        const textHex = isSolid ? '#FFFFFF' : pal.ink;
+        const textHex = isSolid ? (activePaletteKey === 'midnight' && isRoot ? '#0B1120' : '#FFFFFF') : pal.ink;
 
         ctxTarget.beginPath();
         ctxTarget.roundRect(rx, ry, w, h, 4);
@@ -1416,79 +1759,21 @@
         ctxTarget.fill();
 
         ctxTarget.lineWidth = isSelected ? 2.4 : 1.4;
-        ctxTarget.strokeStyle = isSelected ? '#FF5539' : (node.accent || pal.border);
+        ctxTarget.strokeStyle = isSelected ? pal.coral : (node.accent || pal.border);
         ctxTarget.stroke();
 
         const dotX = rx + INTERNAL_PAD + 4;
         ctxTarget.beginPath();
         ctxTarget.arc(dotX, node.y, isRoot ? 4.5 : 3.8, 0, Math.PI * 2);
-        ctxTarget.fillStyle = isSolid ? '#FFFFFF' : (node.accent || '#FF5539');
+        ctxTarget.fillStyle = isSolid ? textHex : (node.accent || pal.coral);
         ctxTarget.fill();
 
-        const textLeft = rx + INTERNAL_PAD + dotAllowance;
-        const textRight = rx + w - INTERNAL_PAD;
-        const textAreaW = textRight - textLeft;
-
-        let startY = node.y - totalTextH / 2 + lineHeight / 2;
-        if (node.verticalAlign === 'top') {
-          startY = ry + INTERNAL_PAD + lineHeight / 2;
-        } else if (node.verticalAlign === 'bottom') {
-          startY = ry + h - INTERNAL_PAD - totalTextH + lineHeight / 2;
-        }
-
-        ctxTarget.font = getNodeFontString(node);
-        ctxTarget.fillStyle = textHex;
-        ctxTarget.textBaseline = 'middle';
-
-        lines.forEach((lineObj, idx) => {
-          const ly = startY + idx * lineHeight;
-          const isLastLine = idx === lines.length - 1;
-          const align = node.textAlign || 'center';
-
-          let drawX = textLeft + textAreaW / 2;
-          if (align === 'left' || (align === 'justify' && (isLastLine || lineObj.words.length <= 1))) {
-            ctxTarget.textAlign = 'left';
-            drawX = textLeft;
-            ctxTarget.fillText(lineObj.text, drawX, ly);
-          } else if (align === 'right') {
-            ctxTarget.textAlign = 'right';
-            drawX = textRight;
-            ctxTarget.fillText(lineObj.text, drawX, ly);
-          } else if (align === 'justify' && lineObj.words.length > 1 && !isLastLine) {
-            ctxTarget.textAlign = 'left';
-            const totalWordsWidth = lineObj.words.reduce((acc, wStr) => acc + ctxTarget.measureText(wStr).width, 0);
-            const gap = (textAreaW - totalWordsWidth) / (lineObj.words.length - 1);
-            let cursorX = textLeft;
-            lineObj.words.forEach(wStr => {
-              ctxTarget.fillText(wStr, cursorX, ly);
-              cursorX += ctxTarget.measureText(wStr).width + gap;
-            });
-          } else {
-            ctxTarget.textAlign = 'center';
-            drawX = textLeft + textAreaW / 2;
-            ctxTarget.fillText(lineObj.text, drawX, ly);
-          }
-
-          if (node.underline && lineObj.width > 0) {
-            let ulStart = textLeft;
-            let ulWidth = lineObj.width;
-            if (align === 'center') ulStart = textLeft + (textAreaW - lineObj.width) / 2;
-            else if (align === 'right') ulStart = textRight - lineObj.width;
-            else if (align === 'justify' && !isLastLine && lineObj.words.length > 1) ulWidth = textAreaW;
-
-            ctxTarget.beginPath();
-            ctxTarget.moveTo(ulStart, ly + (node.fontSize || 16) * 0.45);
-            ctxTarget.lineTo(ulStart + ulWidth, ly + (node.fontSize || 16) * 0.45);
-            ctxTarget.strokeStyle = textHex;
-            ctxTarget.lineWidth = 1.2;
-            ctxTarget.stroke();
-          }
-        });
+        drawFormattedLines(ctxTarget, node, layout, rx, ry, false, textHex);
 
         if (node.notes && node.notes.trim().length > 0) {
           ctxTarget.beginPath();
           ctxTarget.arc(rx + w - 6, ry + 6, 4.5, 0, Math.PI * 2);
-          ctxTarget.fillStyle = '#00B290';
+          ctxTarget.fillStyle = pal.teal;
           ctxTarget.fill();
         }
 
@@ -1496,7 +1781,7 @@
         if (node.collapsed && childCount > 0) {
           ctxTarget.beginPath();
           ctxTarget.arc(rx + w + 11, node.y, 9, 0, Math.PI * 2);
-          ctxTarget.fillStyle = node.accent || '#FF5539';
+          ctxTarget.fillStyle = node.accent || pal.coral;
           ctxTarget.fill();
           ctxTarget.font = '700 10px "Space Mono", monospace';
           ctxTarget.fillStyle = '#FFF';
@@ -1508,17 +1793,39 @@
       ctxTarget.restore();
     }
 
+    function getSelectedItem() {
+      if (state.selectedType === 'sticky') {
+        return state.stickies.find(s => s.id === state.selectedId) || null;
+      }
+      return state.nodes.find(n => n.id === state.selectedId) || state.nodes[0];
+    }
+
     function updateFloatingContextBar() {
-      const sel = state.nodes.find(n => n.id === state.selectedId);
-      if (!sel || editingNode || state.contextBarHidden || !isNodeVisible(sel)) {
+      const sel = getSelectedItem();
+      if (!sel || editingItem || state.contextBarHidden || state.reparentSourceId) {
         contextBar.style.display = 'none';
         return;
       }
-      const { h } = measureNode(ctx, sel);
+      const isSticky = state.selectedType === 'sticky';
+      if (!isSticky && !isNodeVisible(sel)) {
+        contextBar.style.display = 'none';
+        return;
+      }
+
+      // Show/hide node-only buttons when a floating sticky note is selected
+      ['ctxAddChild', 'ctxAddSibling', 'ctxReparent', 'ctxNote', 'ctxFold'].forEach(btnId => {
+        const el = document.getElementById(btnId);
+        if (el) el.style.display = isSticky ? 'none' : 'inline-block';
+      });
+      if (!isSticky && !sel.parentId) {
+        document.getElementById('ctxReparent').style.display = 'none';
+      }
+
+      const { h } = measureItem(ctx, sel, isSticky);
       const sx = sel.x * state.scale + state.panX;
       const sy = (sel.y - h / 2) * state.scale + state.panY - 10;
       contextBar.style.display = 'flex';
-      contextBar.style.left = `${Math.min(Math.max(sx, 160), window.innerWidth - 160)}px`;
+      contextBar.style.left = `${Math.min(Math.max(sx, 180), window.innerWidth - 180)}px`;
       contextBar.style.top = `${Math.max(sy, 76)}px`;
     }
 
@@ -1526,7 +1833,7 @@
       if (e) e.stopPropagation();
       state.contextBarHidden = true;
       contextBar.style.display = 'none';
-      setSyncStatus('TOOLBAR HIDDEN (NODE KEPT)');
+      setSyncStatus('TOOLBAR HIDDEN');
     }
 
     function resizeCanvas() {
@@ -1546,15 +1853,71 @@
     }
 
     /**************************************************************
-     * 5. RELIABLE DESKTOP & MOBILE INTERACTION + SAFE DISMISSAL
+     * 5. REPARENTING (REASSIGN NODE RELATIONSHIP) & INTERACTION
      **************************************************************/
+    function isDescendantOf(candidateId, ancestorId) {
+      let curr = state.nodes.find(n => n.id === candidateId);
+      while (curr && curr.parentId) {
+        if (curr.parentId === ancestorId) return true;
+        curr = state.nodes.find(n => n.id === curr.parentId);
+      }
+      return false;
+    }
+
+    function startReparentMode(e) {
+      if (e) e.stopPropagation();
+      if (state.selectedType !== 'node') return;
+      const src = getSelectedItem();
+      if (!src || !src.parentId) {
+        alert('The Central Root node cannot be reassigned under a child. Select a branch node first.');
+        return;
+      }
+      state.reparentSourceId = src.id;
+      state.contextBarHidden = true;
+      container.classList.add('reparenting');
+      document.getElementById('reparent-text').textContent = `🔗 Click the new parent node for "${src.text.replace(/\n/g, ' ')}"`;
+      document.getElementById('reparent-banner').style.display = 'flex';
+      document.getElementById('btnReparent').classList.add('active');
+      render();
+    }
+
+    function cancelReparentMode() {
+      state.reparentSourceId = null;
+      container.classList.remove('reparenting');
+      document.getElementById('reparent-banner').style.display = 'none';
+      document.getElementById('btnReparent').classList.remove('active');
+      render();
+    }
+
+    function completeReparent(targetNode) {
+      const src = state.nodes.find(n => n.id === state.reparentSourceId);
+      if (!src || !targetNode || src.id === targetNode.id) {
+        cancelReparentMode();
+        return;
+      }
+      if (isDescendantOf(targetNode.id, src.id)) {
+        alert('Cannot attach a parent node under one of its own child branches.');
+        return;
+      }
+      pushHistory();
+      src.parentId = targetNode.id;
+      targetNode.collapsed = false;
+      state.selectedId = src.id;
+      state.selectedType = 'node';
+      cancelReparentMode();
+      saveState(false);
+      setSyncStatus(`LINKED TO: ${targetNode.text.slice(0, 20)}`);
+      render();
+    }
+
     let isPanning = false;
-    let candidateNode = null;
-    let isDraggingNode = false;
+    let candidateItem = null;
+    let candidateType = 'node';
+    let isDraggingItem = false;
     let downScreenX = 0, downScreenY = 0;
     let offsetWorldX = 0, offsetWorldY = 0;
     let lastTapTime = 0;
-    let lastTapNodeId = null;
+    let lastTapId = null;
 
     function screenToWorld(sx, sy) {
       return {
@@ -1563,13 +1926,22 @@
       };
     }
 
-    function findNodeAt(wx, wy) {
+    function findItemAt(wx, wy) {
+      // Check visible nodes first (foreground)
       const visible = state.nodes.filter(isNodeVisible);
       for (let i = visible.length - 1; i >= 0; i--) {
         const n = visible[i];
-        const { w, h } = measureNode(ctx, n);
+        const { w, h } = measureItem(ctx, n, false);
         if (wx >= n.x - w / 2 && wx <= n.x + w / 2 && wy >= n.y - h / 2 && wy <= n.y + h / 2) {
-          return n;
+          return { item: n, type: 'node' };
+        }
+      }
+      // Then check floating sticky notes
+      for (let i = state.stickies.length - 1; i >= 0; i--) {
+        const s = state.stickies[i];
+        const { w, h } = measureItem(ctx, s, true);
+        if (wx >= s.x - w / 2 && wx <= s.x + w / 2 && wy >= s.y - h / 2 && wy <= s.y + h / 2) {
+          return { item: s, type: 'sticky' };
         }
       }
       return null;
@@ -1577,36 +1949,60 @@
 
     container.addEventListener('pointerdown', (e) => {
       if (e.target !== canvas) return;
-      if (editingNode) closeEditor(true);
+      if (editingItem) closeEditor(true);
 
       downScreenX = e.clientX;
       downScreenY = e.clientY;
       const world = screenToWorld(e.clientX, e.clientY);
-      const hit = findNodeAt(world.x, world.y);
+      const hitObj = findItemAt(world.x, world.y);
 
-      if (hit) {
+      // Handle Reparent target click
+      if (state.reparentSourceId) {
+        if (hitObj && hitObj.type === 'node') {
+          completeReparent(hitObj.item);
+        } else {
+          cancelReparentMode();
+        }
+        return;
+      }
+
+      if (hitObj) {
+        const { item, type } = hitObj;
         const now = Date.now();
-        if (lastTapNodeId === hit.id && (now - lastTapTime) < 360) {
-          state.selectedId = hit.id;
+        if (lastTapId === item.id && (now - lastTapTime) < 360) {
+          state.selectedId = item.id;
+          state.selectedType = type;
           state.contextBarHidden = false;
           render();
-          openEditor(hit);
+          openEditor(item, type);
           lastTapTime = 0;
           return;
         }
         lastTapTime = now;
-        lastTapNodeId = hit.id;
+        lastTapId = item.id;
 
-        state.selectedId = hit.id;
+        state.selectedId = item.id;
+        state.selectedType = type;
         state.contextBarHidden = false;
-        candidateNode = hit;
-        isDraggingNode = false;
-        offsetWorldX = world.x - hit.x;
-        offsetWorldY = world.y - hit.y;
+        candidateItem = item;
+        candidateType = type;
+        isDraggingItem = false;
+        offsetWorldX = world.x - item.x;
+        offsetWorldY = world.y - item.y;
         updateFormatToolbarState();
         syncNotePanelWithSelection();
       } else {
-        lastTapNodeId = null;
+        // Double-click empty canvas to drop a floating sticky note right there
+        const now = Date.now();
+        if (lastTapId === 'canvas_empty' && (now - lastTapTime) < 340) {
+          addFloatingNoteAt(world.x, world.y);
+          lastTapTime = 0;
+          lastTapId = null;
+          return;
+        }
+        lastTapTime = now;
+        lastTapId = 'canvas_empty';
+
         state.contextBarHidden = true;
         isPanning = true;
         container.classList.add('dragging');
@@ -1618,15 +2014,15 @@
       const dx = e.clientX - downScreenX;
       const dy = e.clientY - downScreenY;
 
-      if (candidateNode) {
-        if (!isDraggingNode && Math.hypot(dx, dy) > 5) {
+      if (candidateItem) {
+        if (!isDraggingItem && Math.hypot(dx, dy) > 5) {
           pushHistory();
-          isDraggingNode = true;
+          isDraggingItem = true;
         }
-        if (isDraggingNode) {
+        if (isDraggingItem) {
           const world = screenToWorld(e.clientX, e.clientY);
-          candidateNode.x = world.x - offsetWorldX;
-          candidateNode.y = world.y - offsetWorldY;
+          candidateItem.x = world.x - offsetWorldX;
+          candidateItem.y = world.y - offsetWorldY;
           render();
         }
       } else if (isPanning) {
@@ -1639,9 +2035,9 @@
     });
 
     window.addEventListener('pointerup', () => {
-      if (isDraggingNode) saveState(false);
-      candidateNode = null;
-      isDraggingNode = false;
+      if (isDraggingItem) saveState(false);
+      candidateItem = null;
+      isDraggingItem = false;
       isPanning = false;
       container.classList.remove('dragging');
     });
@@ -1668,71 +2064,93 @@
     }
 
     /**************************************************************
-     * 6. NODE EDITING, FORMATTING, ALIGNMENT & NOTE SIDE-PANEL
+     * 6. EDITING, FORMATTING, STICKY NOTES & PALETTE SWITCHER
      **************************************************************/
-    let editingNode = null;
+    let editingItem = null;
+    let editingType = 'node';
 
-    function getSelectedNode() {
-      return state.nodes.find(n => n.id === state.selectedId) || state.nodes[0];
+    function addFloatingNoteAt(wx, wy) {
+      pushHistory();
+      const pal = currentPalette();
+      const sticky = normalizeSticky({
+        id: 'sticky_' + Date.now(),
+        text: 'Floating Note',
+        x: wx,
+        y: wy,
+        accent: pal.amber
+      }, state.stickies.length);
+      state.stickies.push(sticky);
+      state.selectedId = sticky.id;
+      state.selectedType = 'sticky';
+      state.contextBarHidden = false;
+      saveState(false);
+      render();
+      openEditor(sticky, 'sticky');
+    }
+
+    function addFloatingNote() {
+      const worldCenter = screenToWorld(window.innerWidth / 2 - 140, window.innerHeight / 2 - 120);
+      addFloatingNoteAt(worldCenter.x, worldCenter.y);
     }
 
     function updateFormatToolbarState() {
-      const node = getSelectedNode();
-      if (!node) return;
-      document.getElementById('fmtBold').classList.toggle('active', Boolean(node.bold));
-      document.getElementById('fmtItalic').classList.toggle('active', Boolean(node.italic));
-      document.getElementById('fmtUnderline').classList.toggle('active', Boolean(node.underline));
-      document.getElementById('fmtWrap').classList.toggle('active', node.wrap !== false);
+      const item = getSelectedItem();
+      if (!item) return;
+      document.getElementById('fmtBold').classList.toggle('active', Boolean(item.bold));
+      document.getElementById('fmtItalic').classList.toggle('active', Boolean(item.italic));
+      document.getElementById('fmtUnderline').classList.toggle('active', Boolean(item.underline));
+      document.getElementById('fmtWrap').classList.toggle('active', item.wrap !== false);
 
       ['Left', 'Center', 'Right', 'Justify'].forEach(dir => {
         const btn = document.getElementById('align' + dir);
-        if (btn) btn.classList.toggle('active', (node.textAlign || 'center') === dir.toLowerCase());
+        if (btn) btn.classList.toggle('active', (item.textAlign || 'center') === dir.toLowerCase());
       });
 
       ['Top', 'Middle', 'Bottom'].forEach(vdir => {
         const btn = document.getElementById('valign' + vdir);
-        if (btn) btn.classList.toggle('active', (node.verticalAlign || 'middle') === vdir.toLowerCase());
+        if (btn) btn.classList.toggle('active', (item.verticalAlign || 'middle') === vdir.toLowerCase());
       });
     }
 
     function changeFontSize(delta) {
-      const node = getSelectedNode();
-      if (!node) return;
+      const item = getSelectedItem();
+      if (!item) return;
       pushHistory();
-      node.fontSize = Math.min(Math.max((node.fontSize || 16) + delta, 11), 36);
+      item.fontSize = Math.min(Math.max((item.fontSize || 16) + delta, 11), 36);
       saveState(false);
       render();
     }
 
     function toggleFontFormat(prop) {
-      const node = getSelectedNode();
-      if (!node) return;
+      const item = getSelectedItem();
+      if (!item) return;
       pushHistory();
-      node[prop] = !node[prop];
+      item[prop] = !item[prop];
       saveState(false);
       render();
     }
 
     function setTextAlign(alignVal) {
-      const node = getSelectedNode();
-      if (!node) return;
+      const item = getSelectedItem();
+      if (!item) return;
       pushHistory();
-      node.textAlign = alignVal;
+      item.textAlign = alignVal;
       saveState(false);
       render();
     }
 
     function setVerticalAlign(valignVal) {
-      const node = getSelectedNode();
-      if (!node) return;
+      const item = getSelectedItem();
+      if (!item) return;
       pushHistory();
-      node.verticalAlign = valignVal;
+      item.verticalAlign = valignVal;
       saveState(false);
       render();
     }
 
     function toggleFillMode() {
-      const node = getSelectedNode();
+      if (state.selectedType !== 'node') return;
+      const node = getSelectedItem();
       if (!node) return;
       pushHistory();
       node.fillMode = node.fillMode === 'solid' ? 'outline' : 'solid';
@@ -1741,41 +2159,53 @@
     }
 
     function applyPaletteTheme(paletteKey, record = true) {
+      if (!PALETTES[paletteKey]) return;
       activePaletteKey = paletteKey;
-      document.body.classList.toggle('theme-warm', paletteKey === 'warm');
+      const pal = currentPalette();
+      const rootStyle = document.documentElement.style;
+
+      rootStyle.setProperty('--canvas-bg', pal.canvasBg);
+      rootStyle.setProperty('--surface-bg', pal.surfaceBg);
+      rootStyle.setProperty('--stone-border', pal.border);
+      rootStyle.setProperty('--graphite-ink', pal.ink);
+      rootStyle.setProperty('--muted-ash', pal.ash);
+      rootStyle.setProperty('--brand-navy', pal.navy);
+      rootStyle.setProperty('--brand-coral', pal.coral);
+      rootStyle.setProperty('--brand-cobalt', pal.cobalt);
+      rootStyle.setProperty('--brand-teal', pal.teal);
+      rootStyle.setProperty('--brand-amber', pal.amber);
+
+      const selEl = document.getElementById('paletteSelect');
+      if (selEl && selEl.value !== paletteKey) selEl.value = paletteKey;
+
       const swatches = document.querySelectorAll('#swatchBar .swatch');
-      const colors = PALETTES[paletteKey].swatches;
-      swatches.forEach((el, idx) => {
-        if (colors[idx]) {
-          el.style.background = colors[idx];
-          el.setAttribute('onclick', `setNodeColor('${colors[idx]}', event)`);
+      pal.swatches.forEach((hex, idx) => {
+        if (swatches[idx]) {
+          swatches[idx].style.background = hex;
+          swatches[idx].setAttribute('onclick', `setItemColor('${hex}', event)`);
         }
       });
+
       if (record) saveState(false);
       render();
     }
 
-    function switchThemePalette() {
-      const nextKey = activePaletteKey === 'brand' ? 'warm' : 'brand';
-      applyPaletteTheme(nextKey, true);
-      setSyncStatus(`THEME: ${currentPalette().name}`);
-    }
-
-    function editSelectedNode(e) {
+    function editSelectedItem(e) {
       if (e) e.stopPropagation();
-      const target = getSelectedNode();
-      if (target) openEditor(target);
+      const target = getSelectedItem();
+      if (target) openEditor(target, state.selectedType);
     }
 
-    function openEditor(node) {
-      editingNode = node;
+    function openEditor(item, type = 'node') {
+      editingItem = item;
+      editingType = type;
       contextBar.style.display = 'none';
-      const sx = node.x * state.scale + state.panX;
-      const sy = node.y * state.scale + state.panY;
+      const sx = item.x * state.scale + state.panX;
+      const sy = item.y * state.scale + state.panY;
       editorWrapper.style.display = 'flex';
       editorWrapper.style.left = `${Math.min(Math.max(sx, 150), window.innerWidth - 150)}px`;
       editorWrapper.style.top = `${Math.min(Math.max(sy, 90), window.innerHeight - 90)}px`;
-      editor.value = node.text;
+      editor.value = item.text;
       setTimeout(() => {
         editor.focus();
         editor.select();
@@ -1783,16 +2213,16 @@
     }
 
     function closeEditor(commit = true) {
-      if (!editingNode) return;
+      if (!editingItem) return;
       if (commit) {
         const nextText = editor.value.trim() || 'Untitled';
-        if (nextText !== editingNode.text) {
+        if (nextText !== editingItem.text) {
           pushHistory();
-          editingNode.text = nextText;
+          editingItem.text = nextText;
           saveState(false);
         }
       }
-      editingNode = null;
+      editingItem = null;
       editorWrapper.style.display = 'none';
       render();
     }
@@ -1811,6 +2241,7 @@
 
     function toggleNotePanel(e) {
       if (e) e.stopPropagation();
+      if (state.selectedType !== 'node') return;
       const panel = document.getElementById('note-panel');
       panel.classList.toggle('open');
       if (panel.classList.contains('open')) {
@@ -1820,7 +2251,8 @@
     }
 
     function syncNotePanelWithSelection() {
-      const node = getSelectedNode();
+      if (state.selectedType !== 'node') return;
+      const node = getSelectedItem();
       if (!node) return;
       document.getElementById('note-node-title').textContent = `Node: ${node.text.replace(/\n/g, ' ')}`;
       const input = document.getElementById('node-notes-input');
@@ -1835,7 +2267,8 @@
     }
 
     document.getElementById('node-notes-input').addEventListener('input', () => {
-      const node = getSelectedNode();
+      if (state.selectedType !== 'node') return;
+      const node = getSelectedItem();
       if (!node) return;
       node.notes = document.getElementById('node-notes-input').value;
       updateNoteWordCount();
@@ -1851,11 +2284,16 @@
     function createNewMap() {
       if (!confirm('Create a new Sutramandal map? Unsaved changes on the current canvas will be replaced.')) return;
       pushHistory();
+      state.mapTitle = 'Untitled Mindmap';
+      state.mapSubtitle = 'Spatial Overview & Key Relationships';
       state.nodes = DEFAULT_NODES();
+      state.stickies = [];
       state.selectedId = 'root';
+      state.selectedType = 'node';
       state.contextBarHidden = false;
       state.driveFileId = null;
       state.driveFileName = null;
+      syncMapTitleInputs();
       saveState(false);
       centerMap();
       setSyncStatus('NEW MINDMAP CREATED');
@@ -1863,7 +2301,7 @@
 
     function addChildNode(e) {
       if (e) e.stopPropagation();
-      const parent = getSelectedNode();
+      const parent = state.selectedType === 'node' ? getSelectedItem() : state.nodes[0];
       pushHistory();
       parent.collapsed = false;
       const siblings = state.nodes.filter(n => n.parentId === parent.id);
@@ -1879,15 +2317,17 @@
       }, state.nodes.length);
       state.nodes.push(newNode);
       state.selectedId = newNode.id;
+      state.selectedType = 'node';
       state.contextBarHidden = false;
       saveState(false);
       render();
-      openEditor(newNode);
+      openEditor(newNode, 'node');
     }
 
     function addSiblingNode(e) {
       if (e) e.stopPropagation();
-      const current = getSelectedNode();
+      if (state.selectedType !== 'node') return addChildNode(e);
+      const current = getSelectedItem();
       if (!current || !current.parentId) return addChildNode(e);
       pushHistory();
       const newNode = normalizeNode({
@@ -1901,35 +2341,48 @@
       }, state.nodes.length);
       state.nodes.push(newNode);
       state.selectedId = newNode.id;
+      state.selectedType = 'node';
       state.contextBarHidden = false;
       saveState(false);
       render();
-      openEditor(newNode);
+      openEditor(newNode, 'node');
     }
 
     function toggleCollapseSelected(e) {
       if (e) e.stopPropagation();
-      const current = getSelectedNode();
+      if (state.selectedType !== 'node') return;
+      const current = getSelectedItem();
       if (!current) return;
       current.collapsed = !current.collapsed;
       saveState(false);
       render();
     }
 
-    function setNodeColor(hex, e) {
-      const current = getSelectedNode();
+    function setItemColor(hex, e) {
+      const current = getSelectedItem();
       if (!current) return;
       pushHistory();
       current.accent = hex;
-      if (e && e.shiftKey) {
+      if (state.selectedType === 'node' && e && e.shiftKey) {
         current.fillMode = current.fillMode === 'solid' ? 'outline' : 'solid';
       }
       saveState(false);
       render();
     }
 
-    function deleteSelectedNode(e) {
+    function deleteSelectedItem(e) {
       if (e) e.stopPropagation();
+      if (state.selectedType === 'sticky') {
+        pushHistory();
+        state.stickies = state.stickies.filter(s => s.id !== state.selectedId);
+        state.selectedId = 'root';
+        state.selectedType = 'node';
+        state.contextBarHidden = true;
+        saveState(false);
+        render();
+        return;
+      }
+
       if (!state.selectedId || state.selectedId === 'root') return;
       pushHistory();
       const toRemove = new Set([state.selectedId]);
@@ -1945,24 +2398,32 @@
       }
       state.nodes = state.nodes.filter(n => !toRemove.has(n.id));
       state.selectedId = 'root';
+      state.selectedType = 'node';
       state.contextBarHidden = true;
       saveState(false);
       render();
     }
 
     window.addEventListener('keydown', (e) => {
-      if (editingNode || document.activeElement === document.getElementById('node-notes-input') || document.getElementById('driveModalBackdrop').classList.contains('open')) return;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (editingItem || activeTag === 'INPUT' || activeTag === 'TEXTAREA' || document.getElementById('driveModalBackdrop').classList.contains('open')) return;
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleFontFormat('bold'); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') { e.preventDefault(); toggleFontFormat('italic'); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); toggleFontFormat('underline'); }
-      else if (e.key === 'Escape') { e.preventDefault(); dismissContextBar(); }
+      else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (state.reparentSourceId) cancelReparentMode();
+        else dismissContextBar();
+      }
       else if (e.key === 'Tab') { e.preventDefault(); addChildNode(); }
       else if (e.key === 'Enter') { e.preventDefault(); addSiblingNode(); }
-      else if (e.key === 'F2' || e.key.toLowerCase() === 'e') { e.preventDefault(); editSelectedNode(); }
+      else if (e.key === 'F2' || e.key.toLowerCase() === 'e') { e.preventDefault(); editSelectedItem(); }
+      else if (e.key.toLowerCase() === 'r') { e.preventDefault(); startReparentMode(); }
       else if (e.key.toLowerCase() === 'c') { e.preventDefault(); toggleCollapseSelected(); }
-      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelectedNode(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelectedItem(); }
     });
 
     /**************************************************************
@@ -2283,6 +2744,10 @@
         if (fileName.endsWith('.json')) {
           const data = JSON.parse(textContent);
           if (data.nodes) state.nodes = data.nodes.map(normalizeNode);
+          if (data.stickies) state.stickies = data.stickies.map(normalizeSticky);
+          if (data.mapTitle) state.mapTitle = data.mapTitle;
+          if (data.mapSubtitle !== undefined) state.mapSubtitle = data.mapSubtitle;
+          syncMapTitleInputs();
         } else {
           const parsedNodes = parseMMToNodes(textContent);
           if (parsedNodes) state.nodes = parsedNodes;
@@ -2290,6 +2755,7 @@
         state.driveFileId = fileId;
         state.driveFileName = fileName;
         state.selectedId = 'root';
+        state.selectedType = 'node';
         saveState(false);
         centerMap();
         closeDriveModal();
@@ -2301,7 +2767,7 @@
     }
 
     /**************************************************************
-     * 8. EXPORT ENGINE: SINGLE-PAGE PDF, .MM, .OPML & .MD
+     * 8. EXPORT ENGINE: SINGLE-PAGE PDF (WITH TITLE & STICKIES)
      **************************************************************/
     function toggleExportMenu(e) {
       e.stopPropagation();
@@ -2316,17 +2782,27 @@
       const pal = currentPalette();
       const visibleNodes = state.nodes.filter(isNodeVisible);
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
       visibleNodes.forEach(n => {
-        const { w, h } = measureNode(ctx, n);
+        const { w, h } = measureItem(ctx, n, false);
         minX = Math.min(minX, n.x - w / 2);
         maxX = Math.max(maxX, n.x + w / 2);
         minY = Math.min(minY, n.y - h / 2);
         maxY = Math.max(maxY, n.y + h / 2);
       });
 
+      (state.stickies || []).forEach(s => {
+        const { w, h } = measureItem(ctx, s, true);
+        minX = Math.min(minX, s.x - w / 2);
+        maxX = Math.max(maxX, s.x + w / 2);
+        minY = Math.min(minY, s.y - h / 2);
+        maxY = Math.max(maxY, s.y + h / 2);
+      });
+
+      const titleHeaderH = 74;
       const margin = 80;
-      const exportWidth = Math.max((maxX - minX) + margin * 2, 800);
-      const exportHeight = Math.max((maxY - minY) + margin * 2 + 50, 500);
+      const exportWidth = Math.max((maxX - minX) + margin * 2, 860);
+      const exportHeight = Math.max((maxY - minY) + margin * 2 + titleHeaderH + 40, 560);
 
       const scaleDPI = 2;
       const offCanvas = document.createElement('canvas');
@@ -2337,7 +2813,23 @@
 
       offCtx.fillStyle = pal.canvasBg;
       offCtx.fillRect(0, 0, exportWidth, exportHeight);
-      drawMapOnContext(offCtx, -minX + margin, -minY + margin, 1, false);
+
+      // Render Pinned Map Title Header in PDF
+      offCtx.fillStyle = pal.coral;
+      offCtx.fillRect(36, 28, 5, 42);
+      offCtx.font = '900 22px "Roboto", sans-serif';
+      offCtx.fillStyle = pal.ink;
+      offCtx.textAlign = 'left';
+      offCtx.textBaseline = 'top';
+      offCtx.fillText(state.mapTitle || 'Untitled Mindmap', 50, 28);
+
+      if (state.mapSubtitle) {
+        offCtx.font = '400 12px "Space Mono", monospace';
+        offCtx.fillStyle = pal.ash;
+        offCtx.fillText(state.mapSubtitle, 50, 55);
+      }
+
+      drawMapOnContext(offCtx, -minX + margin, -minY + margin + titleHeaderH, 1, false);
 
       offCtx.font = '400 11px "Space Mono", monospace';
       offCtx.fillStyle = pal.ash;
@@ -2373,16 +2865,16 @@
         if (!children.length) return `<outline text="${escapeXML(node.text)}"${noteAttr} />`;
         return `<outline text="${escapeXML(node.text)}"${noteAttr}>\n${children.map(buildOutline).join('\n')}\n</outline>`;
       }
-      const opml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head><title>${escapeXML(root.text)}</title></head>\n<body>\n${buildOutline(root)}\n</body>\n</opml>`;
+      const opml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head><title>${escapeXML(state.mapTitle || root.text)}</title></head>\n<body>\n${buildOutline(root)}\n</body>\n</opml>`;
       downloadFile(opml, `${getRootSlug()}.opml`, 'text/x-opml');
       setSyncStatus('.OPML EXPORTED');
     }
 
     function exportMarkdown() {
       const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
-      let md = `# ${root.text}\n`;
-      if (root.notes) md += `> ${root.notes}\n`;
-      md += `\n`;
+      let md = `# ${state.mapTitle || root.text}\n`;
+      if (state.mapSubtitle) md += `_${state.mapSubtitle}_\n\n`;
+      if (root.notes) md += `> ${root.notes}\n\n`;
       function walk(parentId, depth) {
         state.nodes.filter(n => n.parentId === parentId).forEach(c => {
           md += `${'  '.repeat(depth)}- **${c.text.replace(/\n/g, ' ')}**\n`;
@@ -2391,12 +2883,16 @@
         });
       }
       walk(root.id, 0);
+      if (state.stickies.length) {
+        md += `\n## Floating Notes\n`;
+        state.stickies.forEach(s => { md += `- ${s.text.replace(/\n/g, ' ')}\n`; });
+      }
       downloadFile(md, `${getRootSlug()}.md`, 'text/markdown');
       setSyncStatus('.MD EXPORTED');
     }
 
     function exportJSON() {
-      downloadFile(JSON.stringify({ nodes: state.nodes }, null, 2), `${getRootSlug()}.sutramandal.json`, 'application/json');
+      downloadFile(JSON.stringify({ mapTitle: state.mapTitle, mapSubtitle: state.mapSubtitle, nodes: state.nodes, stickies: state.stickies }, null, 2), `${getRootSlug()}.sutramandal.json`, 'application/json');
       setSyncStatus('.JSON EXPORTED');
     }
 
@@ -2410,11 +2906,16 @@
         if (file.name.endsWith('.json')) {
           const parsed = JSON.parse(content);
           if (parsed.nodes) state.nodes = parsed.nodes.map(normalizeNode);
+          if (parsed.stickies) state.stickies = parsed.stickies.map(normalizeSticky);
+          if (parsed.mapTitle) state.mapTitle = parsed.mapTitle;
+          if (parsed.mapSubtitle !== undefined) state.mapSubtitle = parsed.mapSubtitle;
+          syncMapTitleInputs();
         } else if (file.name.endsWith('.mm') || file.name.endsWith('.opml')) {
           const parsedNodes = parseMMToNodes(content);
           if (parsedNodes) state.nodes = parsedNodes;
         }
         state.selectedId = 'root';
+        state.selectedType = 'node';
         state.driveFileId = null;
         state.driveFileName = file.name.endsWith('.mm') ? file.name : `${getRootSlug()}.mm`;
         saveState(false);
@@ -2425,8 +2926,10 @@
     }
 
     function getRootSlug() {
-      const root = state.nodes.find(n => !n.parentId) || { text: 'sutramandal' };
-      return root.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sutramandal';
+      const titleSource = (state.mapTitle && state.mapTitle !== 'Untitled Mindmap')
+        ? state.mapTitle
+        : (state.nodes.find(n => !n.parentId)?.text || 'sutramandal');
+      return titleSource.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sutramandal';
     }
 
     function downloadFile(content, filename, mimeType) {
