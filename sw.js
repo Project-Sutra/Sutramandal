@@ -1,19 +1,16 @@
-const CACHE_NAME = 'sutramandal-v6';
-const ASSETS = [
+const CACHE_NAME = 'sutramandal-offline-v3';
+const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png'
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
 ];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(ASSETS.map((url) => cache.add(url)))
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
 });
 
@@ -26,18 +23,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Network-First with Offline Cache Fallback
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith(self.location.origin)) return;
-
+  // Never cache Google OAuth or Drive API calls
+  if (event.request.url.includes('googleapis.com') || event.request.url.includes('accounts.google.com')) {
+    return;
+  }
   event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        const clone = networkResponse.clone();
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).then((response) => {
+        const clone = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return networkResponse;
-      })
-      .catch(() => caches.match(event.request))
+        return response;
+      }).catch(() => caches.match('/index.html'));
+    })
   );
 });
