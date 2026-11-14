@@ -37,6 +37,7 @@
       --brand-teal: #00B290;
       --brand-amber: #FFB600;
 
+      --toolbar-bottom: 76px;
       --node-padding: 9.6px;
       --font-header: 'Roboto', sans-serif;
       --font-body: 'Roboto', sans-serif;
@@ -85,6 +86,7 @@
       display: flex;
       align-items: center;
       gap: 9px;
+      flex-wrap: wrap;
     }
 
     .yantra-logo {
@@ -116,15 +118,30 @@
       margin-top: 2px;
     }
 
-    .file-pill {
+    .btn-save-explicit {
       font-family: var(--font-telemetry);
-      font-size: 0.64rem;
-      background: var(--surface-bg);
-      border: 1px solid var(--stone-border);
-      padding: 3px 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--brand-teal);
+      color: #FFFFFF;
+      border: 1px solid var(--brand-teal);
+      padding: 5px 10px;
       border-radius: 3px;
-      color: var(--graphite-ink);
-      margin-left: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0, 178, 144, 0.25);
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .btn-save-explicit:hover {
+      filter: brightness(0.93);
+    }
+
+    .btn-save-explicit:active {
+      transform: scale(0.97);
     }
 
     .toolbar-actions {
@@ -178,12 +195,6 @@
       background: var(--brand-navy);
       color: #FFFFFF;
       border-color: var(--brand-navy);
-    }
-
-    .btn-save {
-      border-color: var(--brand-teal);
-      color: var(--brand-teal);
-      font-weight: 700;
     }
 
     .btn-edit {
@@ -332,10 +343,10 @@
       margin: 4px 0;
     }
 
-    /* Pinned Canvas Map Title & Subtitle Box */
+    /* Pinned Canvas Map Title & Subtitle Box (Dynamically Positioned Below Toolbar) */
     #map-title-box {
       position: fixed;
-      top: 74px;
+      top: var(--toolbar-bottom);
       left: 14px;
       z-index: 110;
       background: var(--surface-bg);
@@ -392,7 +403,7 @@
     /* Reparenting Banner */
     #reparent-banner {
       position: fixed;
-      top: 74px;
+      top: var(--toolbar-bottom);
       left: 50%;
       transform: translateX(-50%);
       z-index: 260;
@@ -454,7 +465,7 @@
       background: transparent;
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 4px 7px;
+      padding: 5px 8px;
       border-radius: 3px;
       cursor: pointer;
       white-space: nowrap;
@@ -471,13 +482,15 @@
     }
 
     .ctx-btn-close {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.18);
       border-color: transparent;
       font-weight: 700;
+      min-width: 28px;
+      min-height: 28px;
     }
 
     .ctx-btn-close:hover {
-      background: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.32);
       border-color: transparent;
     }
 
@@ -528,7 +541,7 @@
     /* Node Note Side-Panel */
     #note-panel {
       position: fixed;
-      top: 74px;
+      top: var(--toolbar-bottom);
       right: 12px;
       bottom: 54px;
       width: 340px;
@@ -537,7 +550,7 @@
       border: 1.5px solid var(--graphite-ink);
       border-radius: 4px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
-      z-index: 210;
+      z-index: 240;
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -592,7 +605,7 @@
     #node-notes-input {
       flex: 1;
       width: 100%;
-      min-height: 180px;
+      min-height: 160px;
       padding: 10px;
       font-family: var(--font-narrative);
       font-size: 1.08rem;
@@ -836,17 +849,13 @@
       display: block;
     }
 
-    @media (max-width: 1180px) {
-      #map-title-box { top: 108px; }
-    }
-
     @media (max-width: 768px) {
       .brand-sub { display: none; }
       .browser-grid { grid-template-columns: 1fr; }
       .topbar { padding: 5px 8px; }
       .btn { padding: 4px 6px; font-size: 0.6rem; }
       #note-panel { width: calc(100vw - 20px); right: 10px; }
-      #map-title-box { top: 118px; max-width: 240px; padding: 6px 9px; }
+      #map-title-box { max-width: 240px; padding: 6px 9px; }
     }
   </style>
 </head>
@@ -873,16 +882,18 @@
         <span class="brand-title">Sutramandal</span>
         <span class="brand-sub">Spatial Mindmapping &amp; Visual Thinking</span>
       </div>
-      <span class="file-pill" id="active-file-label">Local (.mm)</span>
+      <!-- Explicit Local Save Button Replacing Passive Pill -->
+      <button class="btn-save-explicit" id="btnExplicitSave" onclick="saveLocalMMExplicit()" title="Save Mindmap (.mm) Directly to Your Device [Ctrl+S]">
+        💾 Save Local (.mm)
+      </button>
     </div>
 
     <div class="toolbar-actions">
       <button id="installBtn" class="btn">⬇ Install App</button>
 
-      <!-- Explicit Map Lifecycle: New, Open, Save (.mm), Drive Vault -->
+      <!-- Map Lifecycle -->
       <button class="btn" onclick="createNewMap()" title="Start a New Mindmap">New</button>
       <button class="btn" onclick="document.getElementById('fileInput').click()" title="Open Local .mm / .opml / .json File">Open</button>
-      <button class="btn btn-save" onclick="saveLocalMMExplicit()" title="Save Mindmap (.mm) Directly to Your Device [Ctrl+S]">💾 Save (.mm)</button>
       <button id="driveBtn" class="btn btn-ink" onclick="openDriveDialog()">Drive Vault (.mm)</button>
 
       <div class="divider-v"></div>
@@ -987,7 +998,7 @@
   <!-- Reparenting Mode Instruction Banner -->
   <div id="reparent-banner">
     <span id="reparent-text">🔗 Click the target node to attach this branch under it</span>
-    <button class="ctx-btn ctx-btn-close" onclick="cancelReparentMode()">Cancel [Esc]</button>
+    <button class="ctx-btn ctx-btn-close" onpointerdown="cancelReparentMode()">Cancel [Esc]</button>
   </div>
 
   <!-- Floating Contextual Quick-Action Pill Above Selected Node, Sticky, or Sketch -->
@@ -996,10 +1007,10 @@
     <button class="ctx-btn" id="ctxAddChild" onclick="addChildNode(event)" title="Add Child">+ Child</button>
     <button class="ctx-btn" id="ctxAddSibling" onclick="addSiblingNode(event)" title="Add Sibling">+ Sibling</button>
     <button class="ctx-btn" id="ctxReparent" onclick="startReparentMode(event)" title="Reassign Parent Node">🔗 Link</button>
-    <button class="ctx-btn" id="ctxNote" onclick="toggleNotePanel(event)" title="Open Node Notes">📝 Note</button>
+    <button class="ctx-btn" id="ctxNote" onclick="openNotePanel(event)" title="Open Node Notes">📝 Note</button>
     <button class="ctx-btn" id="ctxFold" onclick="toggleCollapseSelected(event)" title="Fold / Unfold">Fold</button>
     <button class="ctx-btn ctx-btn-danger" onclick="deleteSelectedItem(event)" title="Delete">🗑</button>
-    <button class="ctx-btn ctx-btn-close" onclick="dismissContextBar(event)" title="Hide Toolbar">✕</button>
+    <button class="ctx-btn ctx-btn-close" onpointerdown="dismissContextBar(event)" title="Hide Toolbar">✕</button>
   </div>
 
   <!-- Inline Multi-Line Node & Sticky Text Editor -->
@@ -1019,7 +1030,7 @@
     <div class="sketch-modal" onpointerdown="event.stopPropagation()">
       <div class="modal-header" style="margin-bottom:4px;">
         <span class="modal-title">✏️ Freehand Sketch Note (Apple Pencil / Touch)</span>
-        <button class="btn" onclick="closeSketchModal(false)">Cancel ✕</button>
+        <button class="btn" onpointerdown="closeSketchModal(false)">Cancel ✕</button>
       </div>
       <div class="sketch-toolbar">
         <div style="display:flex; align-items:center; gap:6px;">
@@ -1047,22 +1058,25 @@
     </div>
   </div>
 
-  <!-- Node Note Side-Panel -->
+  <!-- Node Note Side-Panel (Instant Pointerdown Close + Save & Close) -->
   <aside id="note-panel" onpointerdown="event.stopPropagation()">
     <div class="note-header">
       <div>
         <span class="note-title">Node Notes</span>
         <span class="note-sub">Detailed prose &amp; context attached to this node</span>
       </div>
-      <button class="ctx-btn ctx-btn-close" onclick="toggleNotePanel(event)">✕</button>
+      <button type="button" class="ctx-btn ctx-btn-close" onpointerdown="closeNotePanel(event)" onclick="closeNotePanel(event)" title="Close Note Panel">✕</button>
     </div>
     <div class="note-body">
       <div class="note-node-badge" id="note-node-title">Node: Central Topic</div>
       <label class="field-label" style="margin-bottom:0;">Notes &amp; Reflections (Saved in .mm)</label>
       <textarea id="node-notes-input" placeholder="Capture detailed notes, links, or action items for this node..."></textarea>
-      <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <span class="file-meta" id="note-char-count">0 words</span>
-        <button class="btn btn-ink" onclick="saveNodeNotes()">Save Note</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" onpointerdown="closeNotePanel(event)" onclick="closeNotePanel(event)">Close</button>
+          <button type="button" class="btn btn-ink" onpointerdown="saveAndCloseNotePanel(event)" onclick="saveAndCloseNotePanel(event)">Save &amp; Close</button>
+        </div>
       </div>
     </div>
   </aside>
@@ -1149,6 +1163,21 @@
   </section>
 
   <script>
+    /**************************************************************
+     * 0. DYNAMIC TOOLBAR OFFSET OBSERVER (KEEPS TITLE BOX VISIBLE)
+     **************************************************************/
+    function syncToolbarClearance() {
+      const tb = document.getElementById('topToolbar');
+      if (!tb) return;
+      const clearance = tb.offsetHeight + 18;
+      document.documentElement.style.setProperty('--toolbar-bottom', `${clearance}px`);
+    }
+    window.addEventListener('load', syncToolbarClearance);
+    window.addEventListener('resize', syncToolbarClearance);
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncToolbarClearance).observe(document.getElementById('topToolbar'));
+    }
+
     /**************************************************************
      * 1. PWA SERVICE WORKER & NATIVE INSTALL PROMPT HANDLER
      **************************************************************/
@@ -1370,7 +1399,7 @@
       stickies: [],
       sketches: [],
       selectedId: 'root',
-      selectedType: 'node', // 'node' | 'sticky' | 'sketch'
+      selectedType: 'node',
       reparentSourceId: null,
       contextBarHidden: false,
       panX: window.innerWidth / 2,
@@ -1632,11 +1661,6 @@
       syncMapTitleInputs();
     }
 
-    function updateFileHeader() {
-      const label = document.getElementById('active-file-label');
-      label.textContent = state.driveFileName ? state.driveFileName : 'Local (.mm)';
-    }
-
     function saveState(recordHistory = false) {
       if (recordHistory) pushHistory();
       const mmXML = serializeNodesToMM(state.nodes);
@@ -1648,10 +1672,9 @@
       }));
       document.getElementById('telemetry-status').textContent =
         `NODES: ${state.nodes.length} | STICKIES: ${state.stickies.length} | SKETCHES: ${state.sketches.length} | ${currentPalette().name}`;
-      updateFileHeader();
       updateFormatToolbarState();
       syncNotePanelWithSelection();
-      setSyncStatus('AUTO-SAVED IN BROWSER');
+      setSyncStatus('CACHED IN BROWSER');
     }
 
     // Explicit Local Save (.mm) Button Handler
@@ -1825,7 +1848,7 @@
     }
 
     function drawSketchCard(ctxTarget, sk, isSelected, pal) {
-      const { w, h, capH } = computeItemLayout(ctxTarget, sk, 'sketch');
+      const { w, h } = computeItemLayout(ctxTarget, sk, 'sketch');
       const rx = sk.x - w / 2;
       const ry = sk.y - h / 2;
 
@@ -1844,7 +1867,6 @@
       ctxTarget.strokeStyle = isSelected ? pal.coral : (sk.accent || pal.navy);
       ctxTarget.stroke();
 
-      // Top bar
       ctxTarget.fillStyle = sk.accent || pal.navy;
       ctxTarget.fillRect(rx, ry, w, 5);
 
@@ -1854,7 +1876,6 @@
       ctxTarget.textBaseline = 'top';
       ctxTarget.fillText('SKETCH', rx + 8, ry + 8);
 
-      // Render normalized vector strokes (0..1 space inside sketch card)
       const drawW = w - 16;
       const drawH = (sk.h || 150) - 24;
       const drawX = rx + 8;
@@ -1891,7 +1912,7 @@
       ctxTarget.translate(offsetX, offsetY);
       ctxTarget.scale(scaleFactor, scaleFactor);
 
-      // 1. Draw Floating Sticky Notes Layer
+      // 1. Floating Sticky Notes Layer
       (state.stickies || []).forEach(sticky => {
         const isSelected = showSelection && state.selectedType === 'sticky' && sticky.id === state.selectedId;
         const layout = computeItemLayout(ctxTarget, sticky, 'sticky');
@@ -1926,13 +1947,13 @@
         drawFormattedLines(ctxTarget, sticky, layout, rx, ry, true, pal.ink);
       });
 
-      // 2. Draw Freehand Sketch Cards Layer
+      // 2. Freehand Sketch Cards Layer
       (state.sketches || []).forEach(sk => {
         const isSelected = showSelection && state.selectedType === 'sketch' && sk.id === state.selectedId;
         drawSketchCard(ctxTarget, sk, isSelected, pal);
       });
 
-      // 3. Draw Branch Connectors
+      // 3. Branch Connectors
       const visibleNodes = state.nodes.filter(isNodeVisible);
       visibleNodes.forEach(node => {
         if (!node.parentId) return;
@@ -1948,7 +1969,7 @@
         ctxTarget.stroke();
       });
 
-      // 4. Draw Mindmap Nodes
+      // 4. Mindmap Nodes
       visibleNodes.forEach(node => {
         const isRoot = !node.parentId;
         const isSelected = showSelection && state.selectedType === 'node' && node.id === state.selectedId;
@@ -2042,9 +2063,10 @@
       const { h } = measureItem(ctx, sel, state.selectedType);
       const sx = sel.x * state.scale + state.panX;
       const sy = (sel.y - h / 2) * state.scale + state.panY - 10;
+      const minTop = (document.getElementById('topToolbar')?.offsetHeight || 62) + 14;
       contextBar.style.display = 'flex';
       contextBar.style.left = `${Math.min(Math.max(sx, 180), window.innerWidth - 180)}px`;
-      contextBar.style.top = `${Math.max(sy, 76)}px`;
+      contextBar.style.top = `${Math.max(sy, minTop)}px`;
     }
 
     function dismissContextBar(e) {
@@ -2123,7 +2145,6 @@
       sketchCtx.fillStyle = '#FFFFFF';
       sketchCtx.fillRect(0, 0, sketchPad.width, sketchPad.height);
 
-      // Subtle dot grid inside sketch pad
       sketchCtx.fillStyle = '#DCE1EB';
       for (let gx = 20; gx < sketchPad.width; gx += 24) {
         for (let gy = 20; gy < sketchPad.height; gy += 24) {
@@ -2209,7 +2230,7 @@
     }
 
     /**************************************************************
-     * 6. REPARENTING & MULTI-LAYER CANVAS INTERACTION
+     * 6. REPARENTING & RESPONSIVE TOUCH/PENCIL CANVAS INTERACTION
      **************************************************************/
     function isDescendantOf(candidateId, ancestorId) {
       let curr = state.nodes.find(n => n.id === candidateId);
@@ -2268,6 +2289,7 @@
 
     let isPanning = false;
     let candidateItem = null;
+    let candidateType = 'node';
     let isDraggingItem = false;
     let downScreenX = 0, downScreenY = 0;
     let offsetWorldX = 0, offsetWorldY = 0;
@@ -2282,25 +2304,27 @@
     }
 
     function findItemAt(wx, wy) {
+      // Generous +8px touch/Apple Pencil hit padding around items
+      const hitPad = 8 / state.scale;
       const visible = state.nodes.filter(isNodeVisible);
       for (let i = visible.length - 1; i >= 0; i--) {
         const n = visible[i];
         const { w, h } = measureItem(ctx, n, 'node');
-        if (wx >= n.x - w / 2 && wx <= n.x + w / 2 && wy >= n.y - h / 2 && wy <= n.y + h / 2) {
+        if (wx >= n.x - w / 2 - hitPad && wx <= n.x + w / 2 + hitPad && wy >= n.y - h / 2 - hitPad && wy <= n.y + h / 2 + hitPad) {
           return { item: n, type: 'node' };
         }
       }
       for (let i = state.sketches.length - 1; i >= 0; i--) {
         const sk = state.sketches[i];
         const { w, h } = measureItem(ctx, sk, 'sketch');
-        if (wx >= sk.x - w / 2 && wx <= sk.x + w / 2 && wy >= sk.y - h / 2 && wy <= sk.y + h / 2) {
+        if (wx >= sk.x - w / 2 - hitPad && wx <= sk.x + w / 2 + hitPad && wy >= sk.y - h / 2 - hitPad && wy <= sk.y + h / 2 + hitPad) {
           return { item: sk, type: 'sketch' };
         }
       }
       for (let i = state.stickies.length - 1; i >= 0; i--) {
         const s = state.stickies[i];
         const { w, h } = measureItem(ctx, s, 'sticky');
-        if (wx >= s.x - w / 2 && wx <= s.x + w / 2 && wy >= s.y - h / 2 && wy <= s.y + h / 2) {
+        if (wx >= s.x - w / 2 - hitPad && wx <= s.x + w / 2 + hitPad && wy >= s.y - h / 2 - hitPad && wy <= s.y + h / 2 + hitPad) {
           return { item: s, type: 'sticky' };
         }
       }
@@ -2328,28 +2352,30 @@
       if (hitObj) {
         const { item, type } = hitObj;
         const now = Date.now();
-        if (lastTapId === item.id && (now - lastTapTime) < 360) {
-          state.selectedId = item.id;
-          state.selectedType = type;
-          state.contextBarHidden = false;
-          render();
+
+        // Immediate single-tap selection + context bar reveal
+        state.selectedId = item.id;
+        state.selectedType = type;
+        state.contextBarHidden = false;
+        updateFormatToolbarState();
+        syncNotePanelWithSelection();
+        render();
+
+        if (lastTapId === item.id && (now - lastTapTime) < 350) {
+          lastTapTime = 0;
+          lastTapId = null;
           if (type === 'sketch') openEditSketchModal(item);
           else openEditor(item, type);
-          lastTapTime = 0;
           return;
         }
         lastTapTime = now;
         lastTapId = item.id;
 
-        state.selectedId = item.id;
-        state.selectedType = type;
-        state.contextBarHidden = false;
         candidateItem = item;
+        candidateType = type;
         isDraggingItem = false;
         offsetWorldX = world.x - item.x;
         offsetWorldY = world.y - item.y;
-        updateFormatToolbarState();
-        syncNotePanelWithSelection();
       } else {
         const now = Date.now();
         if (lastTapId === 'canvas_empty' && (now - lastTapTime) < 340) {
@@ -2364,8 +2390,8 @@
         state.contextBarHidden = true;
         isPanning = true;
         container.classList.add('dragging');
+        render();
       }
-      render();
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -2373,7 +2399,8 @@
       const dy = e.clientY - downScreenY;
 
       if (candidateItem) {
-        if (!isDraggingItem && Math.hypot(dx, dy) > 5) {
+        // 10px deadzone prevents Apple Pencil / finger micro-slips from swallowing clicks
+        if (!isDraggingItem && Math.hypot(dx, dy) > 10) {
           pushHistory();
           isDraggingItem = true;
         }
@@ -2393,6 +2420,13 @@
     });
 
     window.addEventListener('pointerup', () => {
+      if (candidateItem && !isDraggingItem) {
+        // Reinforce single-tap selection on pointer release
+        state.selectedId = candidateItem.id;
+        state.selectedType = candidateType;
+        state.contextBarHidden = false;
+        render();
+      }
       if (isDraggingItem) saveState(false);
       candidateItem = null;
       isDraggingItem = false;
@@ -2422,7 +2456,7 @@
     }
 
     /**************************************************************
-     * 7. EDITING, FORMATTING, STICKY NOTES & PALETTE SWITCHER
+     * 7. EDITING, FORMATTING, STICKY NOTES & NOTE PANEL CONTROLS
      **************************************************************/
     let editingItem = null;
 
@@ -2442,7 +2476,7 @@
       state.contextBarHidden = false;
       saveState(false);
       render();
-      openEditor(sticky, 'sticky');
+      openEditor(sticky);
     }
 
     function addFloatingNote() {
@@ -2552,7 +2586,7 @@
       const target = getSelectedItem();
       if (!target) return;
       if (state.selectedType === 'sketch') openEditSketchModal(target);
-      else openEditor(target, state.selectedType);
+      else openEditor(target);
     }
 
     function openEditor(item) {
@@ -2597,14 +2631,42 @@
       }
     });
 
-    function toggleNotePanel(e) {
+    function openNotePanel(e) {
       if (e) e.stopPropagation();
       if (state.selectedType !== 'node') return;
       const panel = document.getElementById('note-panel');
-      panel.classList.toggle('open');
+      panel.classList.add('open');
+      syncNotePanelWithSelection();
+      setTimeout(() => document.getElementById('node-notes-input').focus(), 20);
+    }
+
+    function closeNotePanel(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const input = document.getElementById('node-notes-input');
+      if (input) input.blur();
+      document.getElementById('note-panel').classList.remove('open');
+    }
+
+    function saveAndCloseNotePanel(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      saveState(false);
+      setSyncStatus('NOTE SAVED (.MM)');
+      closeNotePanel();
+    }
+
+    function toggleNotePanel(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('note-panel');
       if (panel.classList.contains('open')) {
-        syncNotePanelWithSelection();
-        document.getElementById('node-notes-input').focus();
+        closeNotePanel(e);
+      } else {
+        openNotePanel(e);
       }
     }
 
@@ -2633,11 +2695,6 @@
       saveState(false);
       render();
     });
-
-    function saveNodeNotes() {
-      saveState(false);
-      setSyncStatus('NOTE SAVED (.MM)');
-    }
 
     function createNewMap() {
       if (!confirm('Create a new Sutramandal map? Unsaved changes on the current canvas will be replaced.')) return;
@@ -2775,6 +2832,11 @@
 
     window.addEventListener('keydown', (e) => {
       const activeTag = document.activeElement && document.activeElement.tagName;
+      if (e.key === 'Escape' && document.getElementById('note-panel').classList.contains('open')) {
+        e.preventDefault();
+        closeNotePanel();
+        return;
+      }
       if (editingItem || activeTag === 'INPUT' || activeTag === 'TEXTAREA' || document.getElementById('driveModalBackdrop').classList.contains('open') || document.getElementById('sketchModalBackdrop').classList.contains('open')) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveLocalMMExplicit(); }
@@ -3193,7 +3255,6 @@
       offCtx.fillStyle = pal.canvasBg;
       offCtx.fillRect(0, 0, exportWidth, exportHeight);
 
-      // Render Pinned Map Title Header in PDF
       offCtx.fillStyle = pal.coral;
       offCtx.fillRect(36, 28, 5, 42);
       offCtx.font = '900 22px "Roboto", sans-serif';
@@ -3320,7 +3381,7 @@
     }
 
     loadInitialLocalState();
-    updateFileHeader();
+    syncToolbarClearance();
     updateFormatToolbarState();
     syncNotePanelWithSelection();
     resizeCanvas();
