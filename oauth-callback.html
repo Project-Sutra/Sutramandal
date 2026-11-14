@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signing in to Sutramandal...</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; color: #002870; background: #FFFFFF; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div>
+    <h2>Completing Google Sign-In...</h2>
+    <p>Returning to Sutramandal.</p>
+  </div>
+  <script>
+    (function () {
+      const hash = window.location.hash || '';
+      if (hash.includes('access_token=')) {
+        // Bounce token directly into the Capacitor Android/iOS app via custom scheme
+        window.location.replace('com.sutralabs.sutramandal://oauth' + hash);
+      } else {
+        document.body.innerHTML = '<h2>Sign-in cancelled or failed.</h2><p>You can close this tab and return to Sutramandal.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>
