@@ -3,26 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Signing in to Sutramandal...</title>
+  <title>Completing Sign-In — Sutramandal</title>
   <style>
-    body { font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; color: #002870; background: #FFFFFF; text-align: center; padding: 20px; }
+    body { font-family: system-ui, sans-serif; text-align: center; padding: 60px 20px; color: #002870; background: #FFFFFF; }
+    .btn { display: inline-block; margin-top: 20px; padding: 12px 24px; background: #FF5539; color: #FFFFFF; text-decoration: none; border-radius: 4px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div>
-    <h2>Completing Google Sign-In...</h2>
-    <p>Returning to Sutramandal.</p>
-  </div>
+  <h2>Google Drive Connected</h2>
+  <p id="status">Returning to Sutramandal...</p>
+  <a id="openAppBtn" class="btn" href="#">Open Sutramandal</a>
+
   <script>
-    (function () {
-      const hash = window.location.hash || '';
-      if (hash.includes('access_token=')) {
-        // Bounce token directly into the Capacitor Android/iOS app via custom scheme
-        window.location.replace('com.sutralabs.sutramandal://oauth' + hash);
-      } else {
-        document.body.innerHTML = '<h2>Sign-in cancelled or failed.</h2><p>You can close this tab and return to Sutramandal.</p>';
-      }
-    })();
+    const hash = window.location.hash || '';
+    const isAndroid = /Android/i.test(navigator.userAgent);
+
+    // Android Chrome Custom Tabs requires an intent:// URI to hand off cleanly to the app
+    const androidIntentUrl = 'intent://oauth' + hash +
+      '#Intent;scheme=com.sutralabs.sutramandal;package=com.sutralabs.sutramandal;end';
+    const customSchemeUrl = 'com.sutralabs.sutramandal://oauth' + hash;
+
+    const targetUrl = isAndroid ? androidIntentUrl : customSchemeUrl;
+    document.getElementById('openAppBtn').href = targetUrl;
+
+    if (hash.includes('access_token=')) {
+      window.location.href = targetUrl;
+    } else {
+      document.getElementById('status').textContent = 'No authorization token received. Please return to Sutramandal and try again.';
+    }
   </script>
 </body>
 </html>
