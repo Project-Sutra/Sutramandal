@@ -131,6 +131,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.sutralabs.sutramandal" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.sutralabs.sutramandal" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIDesignRequiresCompatibility bool true" "$PLIST" 2>/dev/null || true
 
       - name: Generate Custom Launcher Icons (iOS / iPadOS)
         run: |
@@ -141,7 +142,7 @@ jobs:
       - name: Sync Capacitor iOS
         run: npx cap sync ios
 
-      - name: Build Unsigned iOS / iPadOS Archive
+      - name: Build & Package Universal iPhone + iPad IPA
         run: |
           cd ios/App
           if [ -f "App.xcworkspace/contents.xcworkspacedata" ]; then
@@ -149,9 +150,13 @@ jobs:
           else
             xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/Sutramandal.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           fi
+          mkdir -p build/Payload
+          cp -RL build/Sutramandal.xcarchive/Products/Applications/App.app build/Payload/
+          cd build
+          zip -qry Sutramandal-unsigned.ipa Payload
 
-      - name: Upload Unsigned iOS Archive Artifact
+      - name: Upload Universal iOS / iPadOS IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sutramandal-ios-unsigned-xcarchive
-          path: ios/App/build/Sutramandal.xcarchive
+          name: sutramandal-ios-ipados-ipa
+          path: ios/App/build/Sutramandal-unsigned.ipa
