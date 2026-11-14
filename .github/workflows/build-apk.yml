@@ -1,68 +1,65 @@
-name: Build Android APK
+name: Build Sutramandal Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: ubuntu-24.04
+  build-android:
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '20'
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@v5
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Install Dependencies
-        run: npm install
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            npm init -y
+            npm install @capacitor/core @capacitor/cli @capacitor/android
+          fi
+          npm install --no-save sharp @capacitor/assets
 
-      - name: Prepare Web Assets for www
+      - name: Prepare Web Directory (www)
         run: |
           mkdir -p www
-          cp index.html www/
-          cp manifest.webmanifest www/
-          cp sw.js www/
-          cp icon.svg www/
-          cp icon-192.png www/
-          cp icon-512.png www/
+          cp -f index.html www/
+          [ -f privacy.html ] && cp -f privacy.html www/ || true
+          [ -f manifest.webmanifest ] && cp -f manifest.webmanifest www/ || true
+          [ -f sw.js ] && cp -f sw.js www/ || true
+          [ -f icon.svg ] && cp -f icon.svg www/ || true
 
-      - name: Add Android Platform & Sync
+      - name: Initialize Android Platform
         run: |
-          npx cap add android
-          - name: Generate & Apply Custom Android App Icons
-     run: |
-       npm install --no-save sharp @capacitor/assets
-       mkdir -p assets
-       node -e '
-       const sharp = require("sharp");
-       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
-         <rect width="100" height="100" fill="#FFFFFF"/>
-         <circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/>
-         <g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7">
-           <line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/>
-           <line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/>
-           <line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/>
-         </g>
-         <circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/>
-         <circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/>
-         <circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/>
-         <circle cx="50" cy="50" r="7.5" fill="#FF5539"/>
-       </svg>`;
-       sharp(Buffer.from(svg)).png().toFile("assets/logo.png");
-       '
-       npx @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
-          npx cap sync android
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
 
-      - name: Build Debug APK via Gradle
+      - name: Generate Custom Mandala-Yantra Launcher Icons
+        run: |
+          mkdir -p assets
+          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
+          npx @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
@@ -71,5 +68,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sutramandal-apk
+          name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
