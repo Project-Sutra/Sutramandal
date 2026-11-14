@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sutramandal-offline-v3';
+const CACHE_NAME = 'sutramandal-offline-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -25,7 +25,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // Never cache Google OAuth or Drive API calls
   if (event.request.url.includes('googleapis.com') || event.request.url.includes('accounts.google.com')) {
     return;
   }
