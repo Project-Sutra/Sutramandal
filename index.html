@@ -19,9 +19,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 
-  <!-- Google Identity Services + jsPDF for Single-Page Full-Map PDF Export -->
+  <!-- Google Identity Services, jsPDF, Mammoth (.docx) & PDF.js (.pdf) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
@@ -197,6 +199,12 @@
       border-color: var(--brand-navy);
     }
 
+    .btn-doc {
+      border-color: var(--brand-cobalt);
+      color: var(--brand-cobalt);
+      font-weight: 700;
+    }
+
     .btn-edit {
       border-color: var(--brand-coral);
       color: var(--brand-coral);
@@ -343,7 +351,7 @@
       margin: 4px 0;
     }
 
-    /* Pinned Canvas Map Title & Subtitle Box (Dynamically Positioned Below Toolbar) */
+    /* Pinned Canvas Map Title & Subtitle Box */
     #map-title-box {
       position: fixed;
       top: var(--toolbar-bottom);
@@ -673,12 +681,57 @@
       border: 1.5px solid var(--graphite-ink);
       border-radius: 6px;
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      max-height: 90vh;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Document-to-Mindmap Modal */
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--stone-border);
+      padding-bottom: 10px;
+    }
+
+    .mode-tab {
+      font-family: var(--font-telemetry);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 3px;
+      border: 1px solid var(--stone-border);
+      background: var(--surface-bg);
+      color: var(--graphite-ink);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .mode-tab.active {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+
+    #docSourceTextarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      color: var(--graphite-ink);
+      resize: vertical;
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     /* Apple Pencil / Freehand Sketch Pad Modal */
@@ -882,7 +935,6 @@
         <span class="brand-title">Sutramandal</span>
         <span class="brand-sub">Spatial Mindmapping &amp; Visual Thinking</span>
       </div>
-      <!-- Explicit Local Save Button Replacing Passive Pill -->
       <button class="btn-save-explicit" id="btnExplicitSave" onclick="saveLocalMMExplicit()" title="Save Mindmap (.mm) Directly to Your Device [Ctrl+S]">
         💾 Save Local (.mm)
       </button>
@@ -891,9 +943,10 @@
     <div class="toolbar-actions">
       <button id="installBtn" class="btn">⬇ Install App</button>
 
-      <!-- Map Lifecycle -->
+      <!-- Map Lifecycle & Document-to-Mindmap Converter -->
       <button class="btn" onclick="createNewMap()" title="Start a New Mindmap">New</button>
       <button class="btn" onclick="document.getElementById('fileInput').click()" title="Open Local .mm / .opml / .json File">Open</button>
+      <button class="btn btn-doc" onclick="openDocImportModal()" title="Convert Markdown, DOCX, PDF, or Text into a Structured Mindmap">📄 Import Doc</button>
       <button id="driveBtn" class="btn btn-ink" onclick="openDriveDialog()">Drive Vault (.mm)</button>
 
       <div class="divider-v"></div>
@@ -1025,6 +1078,53 @@
     </div>
   </div>
 
+  <!-- Document-to-Mindmap Converter Modal (Option A: Offline Structural + Option B: Optional Gemini AI) -->
+  <div class="modal-backdrop" id="docImportModalBackdrop">
+    <div class="drive-modal" onpointerdown="event.stopPropagation()">
+      <div class="modal-header">
+        <span class="modal-title">📄 Convert Document to Mindmap</span>
+        <button class="btn" onpointerdown="closeDocImportModal()">Close ✕</button>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabDocOffline" onclick="setDocImportMode('offline')">
+          ⚡ Option A: Offline Structural Parser (MD / DOCX / PDF / TXT)
+        </button>
+        <button class="mode-tab" id="tabDocGemini" onclick="setDocImportMode('gemini')">
+          ✨ Option B: Smart Gemini AI Synthesis (Optional Key)
+        </button>
+      </div>
+
+      <div class="folder-bar" style="margin-bottom:10px;">
+        <div>
+          <span class="field-label" style="margin:0;">1. Upload Document File (.md, .txt, .docx, .pdf, .html)</span>
+          <span class="file-meta" id="docLoadedFilename">Or paste raw text / outline directly below</span>
+        </div>
+        <button class="btn btn-ink" onclick="document.getElementById('docFileInput').click()">Choose File...</button>
+        <input type="file" id="docFileInput" accept=".md,.txt,.docx,.pdf,.html,.htm" style="display:none" onchange="handleDocFileSelected(event)" />
+      </div>
+
+      <div id="geminiConfigBox" class="field-group" style="display:none; background:var(--surface-bg); padding:10px; border:1px solid var(--stone-border); border-radius:4px;">
+        <label class="field-label">Gemini API Key (Stored Locally in Your Browser Only)</label>
+        <input type="password" id="geminiApiKeyInput" class="text-input" placeholder="AIzaSy..." />
+        <span class="file-meta" style="margin-top:4px;">Synthesizes unstructured reports, meeting transcripts, or long PDFs into clean hierarchy + node notes.</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">2. Document Content Preview / Paste Text</label>
+        <textarea id="docSourceTextarea" placeholder="# Project Architecture&#10;## Compute Layer&#10;- 265kW DLC Server Racks&#10;Detailed thermal specs go automatically into the node's Note drawer...&#10;## Storage &amp; Network&#10;- Non-blocking InfiniBand fabric"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span class="file-meta" id="docConvertStatus">Headings &amp; bullets → Nodes • Paragraphs → Node Notes</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeDocImportModal()">Cancel</button>
+          <button class="btn btn-primary" id="btnRunDocConvert" onclick="runDocumentToMindmap()">Generate Mindmap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Apple Pencil / Freehand Sketch Modal -->
   <div class="modal-backdrop" id="sketchModalBackdrop">
     <div class="sketch-modal" onpointerdown="event.stopPropagation()">
@@ -1058,7 +1158,7 @@
     </div>
   </div>
 
-  <!-- Node Note Side-Panel (Instant Pointerdown Close + Save & Close) -->
+  <!-- Node Note Side-Panel -->
   <aside id="note-panel" onpointerdown="event.stopPropagation()">
     <div class="note-header">
       <div>
@@ -1164,7 +1264,7 @@
 
   <script>
     /**************************************************************
-     * 0. DYNAMIC TOOLBAR OFFSET OBSERVER (KEEPS TITLE BOX VISIBLE)
+     * 0. DYNAMIC TOOLBAR OFFSET OBSERVER
      **************************************************************/
     function syncToolbarClearance() {
       const tb = document.getElementById('topToolbar');
@@ -1677,7 +1777,6 @@
       setSyncStatus('CACHED IN BROWSER');
     }
 
-    // Explicit Local Save (.mm) Button Handler
     function saveLocalMMExplicit() {
       saveState(false);
       const xml = serializeNodesToMM(state.nodes);
@@ -2078,22 +2177,311 @@
 
     function resizeCanvas() {
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
       render();
     }
     window.addEventListener('resize', resizeCanvas);
 
+    // High-DPI Full Backing Buffer Clear (Eliminates Bottom Ghost Trails)
     function render() {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawMapOnContext(ctx, state.panX, state.panY, state.scale, true);
       document.getElementById('zoom-readout').textContent = `${Math.round(state.scale * 100)}%`;
       updateFloatingContextBar();
     }
 
     /**************************************************************
-     * 5. APPLE PENCIL / TOUCH SKETCH PAD ENGINE
+     * 5. DOCUMENT-TO-MINDMAP CONVERTER (OFFLINE + GEMINI AI)
+     **************************************************************/
+    let docImportMode = 'offline';
+
+    function openDocImportModal() {
+      const savedKey = localStorage.getItem('sm_gemini_api_key') || '';
+      document.getElementById('geminiApiKeyInput').value = savedKey;
+      document.getElementById('docImportModalBackdrop').classList.add('open');
+    }
+
+    function closeDocImportModal() {
+      document.getElementById('docImportModalBackdrop').classList.remove('open');
+    }
+
+    function setDocImportMode(mode) {
+      docImportMode = mode;
+      document.getElementById('tabDocOffline').classList.toggle('active', mode === 'offline');
+      document.getElementById('tabDocGemini').classList.toggle('active', mode === 'gemini');
+      document.getElementById('geminiConfigBox').style.display = mode === 'gemini' ? 'block' : 'none';
+    }
+
+    async function handleDocFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('docLoadedFilename');
+      const textarea = document.getElementById('docSourceTextarea');
+      statusEl.textContent = `Reading ${file.name}...`;
+
+      try {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.docx')) {
+          if (!window.mammoth) throw new Error('DOCX parser still loading. Try again in a moment.');
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await window.mammoth.convertToMarkdown({ arrayBuffer });
+          textarea.value = result.value || '';
+        } else if (lower.endsWith('.pdf')) {
+          if (!window.pdfjsLib) throw new Error('PDF parser still loading. Try again in a moment.');
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const arrayBuffer = await file.arrayBuffer();
+          const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let fullText = '';
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            const page = await pdfDoc.getPage(p);
+            const content = await page.getTextContent();
+            const strings = content.items.map(item => item.str);
+            fullText += strings.join(' ') + '\n\n';
+          }
+          textarea.value = fullText.trim();
+        } else {
+          const text = await file.text();
+          textarea.value = text;
+        }
+        statusEl.textContent = `Loaded: ${file.name}`;
+      } catch (err) {
+        statusEl.textContent = `Error reading file: ${err.message}`;
+      }
+    }
+
+    function buildTreeFromStructuredOutline(treeData) {
+      const pal = currentPalette();
+      const swatches = pal.swatches;
+      const newNodes = [];
+
+      const rootTitle = (treeData.title || 'Document Overview').slice(0, 72);
+      const rootNode = normalizeNode({
+        id: 'root',
+        parentId: null,
+        text: rootTitle,
+        x: 0,
+        y: 0,
+        accent: pal.rootFill,
+        fillMode: 'solid',
+        fontSize: 20,
+        bold: true,
+        notes: treeData.notes || ''
+      }, 0);
+      newNodes.push(rootNode);
+
+      const branches = treeData.children || [];
+      const half = Math.ceil(branches.length / 2);
+
+      branches.forEach((branch, bIdx) => {
+        const isRight = bIdx < half;
+        const sideIdx = isRight ? bIdx : (bIdx - half);
+        const sideCount = isRight ? half : (branches.length - half);
+        const bY = (sideIdx - (sideCount - 1) / 2) * 165;
+        const bX = isRight ? 290 : -290;
+        const accent = swatches[bIdx % swatches.length];
+
+        const branchId = 'n_doc_' + bIdx + '_' + Date.now();
+        newNodes.push(normalizeNode({
+          id: branchId,
+          parentId: 'root',
+          text: (branch.title || 'Section').slice(0, 65),
+          x: bX,
+          y: bY,
+          accent,
+          fillMode: 'outline',
+          notes: branch.notes || ''
+        }, newNodes.length));
+
+        const subItems = branch.children || [];
+        subItems.forEach((sub, sIdx) => {
+          const sY = bY + (sIdx - (subItems.length - 1) / 2) * 68;
+          const sX = isRight ? bX + 270 : bX - 270;
+          const subId = branchId + '_s_' + sIdx;
+          newNodes.push(normalizeNode({
+            id: subId,
+            parentId: branchId,
+            text: (sub.title || 'Point').slice(0, 65),
+            x: sX,
+            y: sY,
+            accent,
+            fillMode: 'outline',
+            notes: sub.notes || ''
+          }, newNodes.length));
+        });
+      });
+
+      return newNodes;
+    }
+
+    function parseDocumentOffline(rawText) {
+      const lines = rawText.split(/\r?\n/);
+      const tree = { title: 'Document Structure', notes: '', children: [] };
+      let currentH2 = null;
+      let currentH3 = null;
+      let foundRoot = false;
+
+      lines.forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+
+        if (line.startsWith('# ') && !foundRoot) {
+          tree.title = line.replace(/^#\s+/, '').trim();
+          foundRoot = true;
+          currentH2 = null;
+          currentH3 = null;
+        } else if (line.startsWith('## ') || (!foundRoot && /^[A-Z0-9][A-Z0-9\s:&\-]{3,48}$/.test(line))) {
+          const heading = line.replace(/^##\s+/, '').trim();
+          if (!foundRoot) {
+            tree.title = heading;
+            foundRoot = true;
+          } else {
+            currentH2 = { title: heading, notes: '', children: [] };
+            tree.children.push(currentH2);
+            currentH3 = null;
+          }
+        } else if (line.startsWith('### ') || line.startsWith('#### ')) {
+          const subHeading = line.replace(/^#{3,4}\s+/, '').trim();
+          if (!currentH2) {
+            currentH2 = { title: 'Key Sections', notes: '', children: [] };
+            tree.children.push(currentH2);
+          }
+          currentH3 = { title: subHeading, notes: '', children: [] };
+          currentH2.children.push(currentH3);
+        } else if (/^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+          const bulletText = line.replace(/^([-*•]|\d+\.)\s+/, '').trim();
+          if (!currentH2) {
+            currentH2 = { title: 'Main Points', notes: '', children: [] };
+            tree.children.push(currentH2);
+          }
+          currentH3 = { title: bulletText, notes: '', children: [] };
+          currentH2.children.push(currentH3);
+        } else {
+          // Body prose attaches into the active node's Note drawer
+          if (currentH3) {
+            currentH3.notes = (currentH3.notes ? currentH3.notes + '\n' : '') + line;
+          } else if (currentH2) {
+            currentH2.notes = (currentH2.notes ? currentH2.notes + '\n' : '') + line;
+          } else {
+            tree.notes = (tree.notes ? tree.notes + '\n' : '') + line;
+          }
+        }
+      });
+
+      // Fallback if plain prose without headings/bullets
+      if (!tree.children.length) {
+        const sentences = rawText.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 10);
+        if (sentences.length) {
+          tree.title = sentences[0].slice(0, 52);
+          sentences.slice(1, 9).forEach((s, idx) => {
+            tree.children.push({
+              title: `Point ${idx + 1}: ${s.slice(0, 38)}...`,
+              notes: s,
+              children: []
+            });
+          });
+        }
+      }
+
+      return buildTreeFromStructuredOutline(tree);
+    }
+
+    async function parseDocumentWithGemini(rawText, apiKey) {
+      const prompt = `Convert the following document into a structured mindmap JSON object with this exact schema:
+{
+  "title": "Concise Main Document Title (max 6 words)",
+  "notes": "1-2 sentence executive summary of the document",
+  "children": [
+    {
+      "title": "Primary Theme / Section (max 5 words)",
+      "notes": "Key details and context for this section",
+      "children": [
+        { "title": "Sub-point (max 6 words)", "notes": "Supporting facts or data" }
+      ]
+    }
+  ]
+}
+Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText.slice(0, 18000)}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Gemini API Error (${res.status})`);
+      }
+
+      const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsedTree = JSON.parse(jsonText);
+      return buildTreeFromStructuredOutline(parsedTree);
+    }
+
+    async function runDocumentToMindmap() {
+      const rawText = document.getElementById('docSourceTextarea').value.trim();
+      if (!rawText) {
+        alert('Please upload a document or paste text first.');
+        return;
+      }
+
+      const btn = document.getElementById('btnRunDocConvert');
+      const statusEl = document.getElementById('docConvertStatus');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+
+      try {
+        let generatedNodes = null;
+        if (docImportMode === 'gemini') {
+          const apiKey = document.getElementById('geminiApiKeyInput').value.trim();
+          if (!apiKey) {
+            throw new Error('Enter your Gemini API key or switch to Option A (Offline Structural Parser).');
+          }
+          localStorage.setItem('sm_gemini_api_key', apiKey);
+          statusEl.textContent = 'Synthesizing hierarchy with Gemini...';
+          generatedNodes = await parseDocumentWithGemini(rawText, apiKey);
+        } else {
+          generatedNodes = parseDocumentOffline(rawText);
+        }
+
+        if (generatedNodes && generatedNodes.length) {
+          pushHistory();
+          state.nodes = generatedNodes;
+          state.stickies = [];
+          state.sketches = [];
+          state.mapTitle = generatedNodes[0].text;
+          state.mapSubtitle = `Generated from Document (${generatedNodes.length} nodes)`;
+          state.selectedId = 'root';
+          state.selectedType = 'node';
+          state.driveFileId = null;
+          state.driveFileName = null;
+          syncMapTitleInputs();
+          saveState(false);
+          centerMap();
+          closeDocImportModal();
+          setSyncStatus(`IMPORTED DOC (${generatedNodes.length} NODES)`);
+        }
+      } catch (err) {
+        alert('Document Conversion Error: ' + err.message);
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Mindmap';
+      }
+    }
+
+    /**************************************************************
+     * 6. APPLE PENCIL / TOUCH SKETCH PAD ENGINE
      **************************************************************/
     const sketchPad = document.getElementById('sketch-pad');
     const sketchCtx = sketchPad.getContext('2d');
@@ -2230,7 +2618,7 @@
     }
 
     /**************************************************************
-     * 6. REPARENTING & RESPONSIVE TOUCH/PENCIL CANVAS INTERACTION
+     * 7. REPARENTING & RESPONSIVE TOUCH/PENCIL CANVAS INTERACTION
      **************************************************************/
     function isDescendantOf(candidateId, ancestorId) {
       let curr = state.nodes.find(n => n.id === candidateId);
@@ -2304,7 +2692,6 @@
     }
 
     function findItemAt(wx, wy) {
-      // Generous +8px touch/Apple Pencil hit padding around items
       const hitPad = 8 / state.scale;
       const visible = state.nodes.filter(isNodeVisible);
       for (let i = visible.length - 1; i >= 0; i--) {
@@ -2353,7 +2740,6 @@
         const { item, type } = hitObj;
         const now = Date.now();
 
-        // Immediate single-tap selection + context bar reveal
         state.selectedId = item.id;
         state.selectedType = type;
         state.contextBarHidden = false;
@@ -2399,7 +2785,6 @@
       const dy = e.clientY - downScreenY;
 
       if (candidateItem) {
-        // 10px deadzone prevents Apple Pencil / finger micro-slips from swallowing clicks
         if (!isDraggingItem && Math.hypot(dx, dy) > 10) {
           pushHistory();
           isDraggingItem = true;
@@ -2421,7 +2806,6 @@
 
     window.addEventListener('pointerup', () => {
       if (candidateItem && !isDraggingItem) {
-        // Reinforce single-tap selection on pointer release
         state.selectedId = candidateItem.id;
         state.selectedType = candidateType;
         state.contextBarHidden = false;
@@ -2456,7 +2840,7 @@
     }
 
     /**************************************************************
-     * 7. EDITING, FORMATTING, STICKY NOTES & NOTE PANEL CONTROLS
+     * 8. EDITING, FORMATTING, STICKY NOTES & NOTE PANEL CONTROLS
      **************************************************************/
     let editingItem = null;
 
@@ -2837,7 +3221,14 @@
         closeNotePanel();
         return;
       }
-      if (editingItem || activeTag === 'INPUT' || activeTag === 'TEXTAREA' || document.getElementById('driveModalBackdrop').classList.contains('open') || document.getElementById('sketchModalBackdrop').classList.contains('open')) return;
+      if (
+        editingItem ||
+        activeTag === 'INPUT' ||
+        activeTag === 'TEXTAREA' ||
+        document.getElementById('driveModalBackdrop').classList.contains('open') ||
+        document.getElementById('sketchModalBackdrop').classList.contains('open') ||
+        document.getElementById('docImportModalBackdrop').classList.contains('open')
+      ) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveLocalMMExplicit(); }
       else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
@@ -2859,7 +3250,7 @@
     });
 
     /**************************************************************
-     * 8. GOOGLE DRIVE VAULT — SECURE SYSTEM BROWSER + WEB OAUTH
+     * 9. GOOGLE DRIVE VAULT — SECURE SYSTEM BROWSER + WEB OAUTH
      **************************************************************/
     const CLIENT_ID = '1004652114015-qrnt4qp1v7si4s4c7uo0ujtv58c9lodm.apps.googleusercontent.com';
     const SCOPES = 'https://www.googleapis.com/auth/drive.file';
@@ -3200,7 +3591,7 @@
     }
 
     /**************************************************************
-     * 9. EXPORT ENGINE: SINGLE-PAGE PDF (WITH TITLE, STICKIES & SKETCHES)
+     * 10. EXPORT ENGINE: SINGLE-PAGE PDF (WITH TITLE, STICKIES & SKETCHES)
      **************************************************************/
     function toggleExportMenu(e) {
       e.stopPropagation();
