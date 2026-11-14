@@ -1,4 +1,4 @@
-name: Build Sutramandal Android APK
+name: Build Sutramandal Android & iOS
 
 on:
   push:
@@ -67,7 +67,7 @@ jobs:
           }
           '
 
-      - name: Generate Custom Launcher Icons
+      - name: Generate Custom Launcher Icons (Android)
         run: |
           mkdir -p assets
           node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
@@ -82,8 +82,76 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Dependencies
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            npm init -y
+          fi
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/browser @capacitor/app
+          npm install --no-save sharp @capacitor/assets
+
+      - name: Prepare Web Directory (www)
+        run: |
+          mkdir -p www
+          cp -f index.html www/
+          [ -f privacy.html ] && cp -f privacy.html www/ || true
+          [ -f oauth-callback.html ] && cp -f oauth-callback.html www/ || true
+          [ -f manifest.webmanifest ] && cp -f manifest.webmanifest www/ || true
+          [ -f sw.js ] && cp -f sw.js www/ || true
+          [ -f icon.svg ] && cp -f icon.svg www/ || true
+
+      - name: Initialize iOS Platform & Deep-Link URL Scheme
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0 dict" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.sutralabs.sutramandal" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.sutralabs.sutramandal" "$PLIST" 2>/dev/null || true
+
+      - name: Generate Custom Launcher Icons (iOS / iPadOS)
+        run: |
+          mkdir -p assets
+          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build Unsigned iOS / iPadOS Archive
+        run: |
+          cd ios/App
+          if [ -f "App.xcworkspace/contents.xcworkspacedata" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -archivePath build/Sutramandal.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/Sutramandal.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          fi
+
+      - name: Upload Unsigned iOS Archive Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sutramandal-ios-unsigned-xcarchive
+          path: ios/App/build/Sutramandal.xcarchive
