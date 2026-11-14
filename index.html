@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sutramandal" />
+  <title>Sutramandal — Sutra Labs</title>
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+
+  <!-- Typography: Roboto, EB Garamond & Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Google Identity Services + jsPDF for Single-Page Full-Map PDF Export -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      /* Primary Brand House Palette + Surface Tokens */
+      --canvas-bg: #FFFFFF;
+      --surface-bg: #F7F8FA;
+      --stone-border: #DCE1EB;
+      --graphite-ink: #002870;
+      --muted-ash: #5A657D;
+
+      /* 5-Color House Palette */
+      --brand-navy: #002870;
+      --brand-coral: #FF5539;
+      --brand-cobalt: #1C38F5;
+      --brand-teal: #00B290;
+      --brand-amber: #FFB600;
+
+      --node-padding: 9.6px; /* 0.1-inch internal clearance */
+      --font-header: 'Tosh A Black', 'Roboto', sans-serif;
+      --font-body: 'Roboto', sans-serif;
+      --font-narrative: 'EB Garamond', Georgia, serif;
+      --font-telemetry: 'Space Mono', monospace;
+    }
+
+    body.theme-dhyan {
+      --canvas-bg: #F7F5F0;
+      --surface-bg: #EFECE6;
+      --stone-border: #DCD7CD;
+      --graphite-ink: #1C1B18;
+      --muted-ash: #6E6A63;
+      --brand-navy: #1C1B18;
+      --brand-coral: #C84B31;
+      --brand-cobalt: #3B4E6B;
+      --brand-teal: #4A6B5D;
+      --brand-amber: #D9822B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--canvas-bg);
+      color: var(--graphite-ink);
+      font-family: var(--font-body);
+      touch-action: none;
+    }
+
+    /* Top Brand & Action Bar */
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      min-height: 52px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--stone-border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 40, 112, 0.06);
+    }
+
+    body.theme-dhyan .topbar {
+      background: rgba(247, 245, 240, 0.96);
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .yantra-logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-header);
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      color: var(--brand-navy);
+    }
+
+    .brand-sub {
+      font-family: var(--font-telemetry);
+      font-size: 0.56rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-ash);
+      margin-top: 2px;
+    }
+
+    .file-pill {
+      font-family: var(--font-telemetry);
+      font-size: 0.64rem;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      padding: 3px 8px;
+      border-radius: 3px;
+      color: var(--brand-navy);
+      margin-left: 4px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--font-telemetry);
+      font-size: 0.65rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: var(--surface-bg);
+      color: var(--brand-navy);
+      border: 1px solid var(--stone-border);
+      padding: 5px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--brand-navy);
+      background: #EBF0F7;
+    }
+
+    .btn.active {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+
+    .btn-primary {
+      background: var(--brand-coral);
+      color: #FFFFFF;
+      border-color: var(--brand-coral);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #E04328;
+      border-color: #E04328;
+    }
+
+    .btn-ink {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-color: var(--brand-navy);
+    }
+
+    .btn-ink:hover {
+      background: #001B4D;
+    }
+
+    .btn-edit {
+      border-color: var(--brand-coral);
+      color: var(--brand-coral);
+      font-weight: 700;
+    }
+
+    .btn-saar {
+      border-color: var(--brand-teal);
+      color: var(--brand-teal);
+      font-weight: 700;
+    }
+
+    #installBtn {
+      display: none;
+      background: var(--brand-amber);
+      color: #002870;
+      border-color: var(--brand-amber);
+      font-weight: 700;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--stone-border);
+      margin: 0 2px;
+    }
+
+    /* Color Swatch Dots in Toolbar */
+    .swatch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 5px;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1.5px solid rgba(0,0,0,0.15);
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.2);
+      border-color: var(--brand-navy);
+    }
+
+    /* Formatting Bar Strip (Second Row or Compact Group) */
+    .format-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      padding: 1px;
+    }
+
+    .fmt-btn {
+      font-family: var(--font-telemetry);
+      font-size: 0.63rem;
+      background: transparent;
+      color: var(--brand-navy);
+      border: none;
+      padding: 4px 6px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .fmt-btn:hover {
+      background: rgba(0, 40, 112, 0.08);
+    }
+
+    .fmt-btn.active {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--canvas-bg);
+      border: 1.5px solid var(--brand-navy);
+      border-radius: 4px;
+      min-width: 265px;
+      box-shadow: 0 10px 28px rgba(0, 40, 112, 0.15);
+      z-index: 250;
+      padding: 6px 0;
+    }
+
+    .dropdown.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 8px 14px;
+      font-family: var(--font-telemetry);
+      font-size: 0.68rem;
+      color: var(--brand-navy);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dropdown-item span.ext {
+      color: var(--muted-ash);
+      font-size: 0.62rem;
+    }
+
+    .dropdown-item:hover {
+      background: var(--surface-bg);
+      color: var(--brand-coral);
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--stone-border);
+      margin: 4px 0;
+    }
+
+    /* Infinite Canvas */
+    #canvas-container {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      cursor: grab;
+      background-image: radial-gradient(var(--stone-border) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    #canvas-container.dragging {
+      cursor: grabbing;
+    }
+
+    #mindmap-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Contextual Node Action Bar (Appears above selected node) */
+    #node-context-bar {
+      position: fixed;
+      display: none;
+      z-index: 180;
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      border-radius: 4px;
+      padding: 4px 6px;
+      gap: 4px;
+      align-items: center;
+      box-shadow: 0 6px 18px rgba(0, 40, 112, 0.24);
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+    }
+
+    .ctx-btn {
+      font-family: var(--font-telemetry);
+      font-size: 0.63rem;
+      background: transparent;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 7px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctx-btn:hover {
+      background: var(--brand-coral);
+      border-color: var(--brand-coral);
+    }
+
+    .ctx-btn-danger:hover {
+      background: #D92D20;
+      border-color: #D92D20;
+    }
+
+    .ctx-btn-close {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .ctx-btn-close:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: transparent;
+    }
+
+    /* Inline Multi-Line Node Text Editor Modal Box */
+    #node-editor-wrapper {
+      position: fixed;
+      display: none;
+      flex-direction: column;
+      z-index: 320;
+      background: var(--canvas-bg);
+      border: 2px solid var(--brand-coral);
+      border-radius: 4px;
+      padding: 8px;
+      box-shadow: 0 10px 30px rgba(0, 40, 112, 0.22);
+      gap: 6px;
+      transform: translate(-50%, -50%);
+      min-width: 260px;
+    }
+
+    #node-editor {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--brand-navy);
+      background: #FFFFFF;
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      padding: 8px 10px;
+      outline: none;
+      min-width: 240px;
+      min-height: 64px;
+      resize: both;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-hint {
+      font-family: var(--font-telemetry);
+      font-size: 0.58rem;
+      color: var(--muted-ash);
+    }
+
+    /* Saar Contemplative Prose Side-Panel */
+    #saar-panel {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      bottom: 54px;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: var(--canvas-bg);
+      border: 1.5px solid var(--brand-navy);
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(0, 40, 112, 0.16);
+      z-index: 210;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #saar-panel.open {
+      display: flex;
+    }
+
+    .saar-header {
+      background: var(--brand-navy);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .saar-title {
+      font-family: var(--font-header);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .saar-sub {
+      font-family: var(--font-telemetry);
+      font-size: 0.6rem;
+      color: var(--brand-amber);
+      display: block;
+    }
+
+    .saar-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .saar-node-badge {
+      font-family: var(--font-telemetry);
+      font-size: 0.7rem;
+      padding: 6px 8px;
+      background: var(--surface-bg);
+      border-left: 3px solid var(--brand-coral);
+      color: var(--brand-navy);
+      font-weight: 700;
+    }
+
+    #saar-notes-input {
+      flex: 1;
+      width: 100%;
+      min-height: 180px;
+      padding: 10px;
+      font-family: var(--font-narrative);
+      font-size: 1.08rem;
+      line-height: 1.5;
+      color: var(--brand-navy);
+      background: #FFFFFF;
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      resize: none;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    #saar-notes-input:focus {
+      border-color: var(--brand-teal);
+    }
+
+    /* Bottom Telemetry & Zoom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .control-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--stone-border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-telemetry);
+      font-size: 0.65rem;
+      color: var(--muted-ash);
+    }
+
+    /* Google Drive Vault & Folder Browser Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 24, 68, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .drive-modal {
+      background: var(--canvas-bg);
+      border: 1.5px solid var(--brand-navy);
+      border-radius: 6px;
+      width: 100%;
+      max-width: 620px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 40, 112, 0.25);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--stone-border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-header);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-navy);
+    }
+
+    .folder-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-bg);
+      border: 1px solid var(--stone-border);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-path {
+      font-family: var(--font-telemetry);
+      font-size: 0.68rem;
+      color: var(--brand-navy);
+      font-weight: 700;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-telemetry);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      color: var(--muted-ash);
+      margin-bottom: 4px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 8px 12px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      border: 1px solid var(--stone-border);
+      border-radius: 3px;
+      color: var(--brand-navy);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--brand-coral);
+    }
+
+    .save-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .browser-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      overflow: hidden;
+      flex: 1;
+      min-height: 210px;
+    }
+
+    .browser-col {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--stone-border);
+      border-radius: 4px;
+      background: var(--surface-bg);
+      overflow: hidden;
+    }
+
+    .browser-col-header {
+      font-family: var(--font-telemetry);
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      background: #E6ECF5;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--stone-border);
+      color: var(--brand-navy);
+      font-weight: 700;
+    }
+
+    .file-list {
+      overflow-y: auto;
+      flex: 1;
+      max-height: 210px;
+    }
+
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--stone-border);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      gap: 6px;
+    }
+
+    .file-row:hover {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .file-meta {
+      font-family: var(--font-telemetry);
+      font-size: 0.6rem;
+      color: var(--muted-ash);
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .brand-sub { display: none; }
+      .browser-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 5px 8px; }
+      .btn { padding: 4px 6px; font-size: 0.6rem; }
+      #saar-panel { width: calc(100vw - 20px); right: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & Command Bar -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <!-- Connected Nine-Dot Mandala-Yantra SVG -->
+      <svg class="yantra-logo" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#DCE1EB" stroke-width="2.5"/>
+        <g stroke="#FF5539" stroke-width="1.8" stroke-opacity="0.65">
+          <line x1="50" y1="50" x2="22" y2="22"/><line x1="50" y1="50" x2="50" y2="22"/><line x1="50" y1="50" x2="78" y2="22"/>
+          <line x1="50" y1="50" x2="22" y2="50"/><line x1="50" y1="50" x2="78" y2="50"/>
+          <line x1="50" y1="50" x2="22" y2="78"/><line x1="50" y1="50" x2="50" y2="78"/><line x1="50" y1="50" x2="78" y2="78"/>
+        </g>
+        <rect x="22" y="22" width="56" height="56" fill="none" stroke="#002870" stroke-width="1" stroke-opacity="0.3"/>
+        <circle cx="22" cy="22" r="5" fill="#002870"/><circle cx="50" cy="22" r="5" fill="#002870"/><circle cx="78" cy="22" r="5" fill="#002870"/>
+        <circle cx="22" cy="50" r="5" fill="#002870"/><circle cx="78" cy="50" r="5" fill="#002870"/>
+        <circle cx="22" cy="78" r="5" fill="#002870"/><circle cx="50" cy="78" r="5" fill="#002870"/><circle cx="78" cy="78" r="5" fill="#002870"/>
+        <circle cx="50" cy="50" r="8" fill="#FF5539"/>
+      </svg>
+      <div class="brand-lockup">
+        <span class="brand-title">Sutramandal</span>
+        <span class="brand-sub">Sutra Labs • Ekam = Kshana + Saar</span>
+      </div>
+      <span class="file-pill" id="active-file-label">Local (.mm)</span>
+    </div>
+
+    <div class="toolbar-actions">
+      <button id="installBtn" class="btn">⬇ Install App</button>
+
+      <!-- Map Lifecycle -->
+      <button class="btn" onclick="createNewMap()" title="Start a New Mindmap">New</button>
+      <button class="btn" onclick="document.getElementById('fileInput').click()" title="Open Local .mm / .opml / .json File">Open</button>
+      <button id="driveBtn" class="btn btn-ink" onclick="openDriveDialog()">Drive Vault (.mm)</button>
+
+      <div class="divider-v"></div>
+
+      <!-- Node Operations -->
+      <button class="btn btn-edit" onclick="editSelectedNode()" title="Edit Selected Node Text [E / F2 / Double-Click]">✎ Edit</button>
+      <button class="btn" onclick="addChildNode()" title="Add Child Node [Tab]">+ Child</button>
+      <button class="btn" onclick="addSiblingNode()" title="Add Sibling Node [Enter]">+ Sibling</button>
+      <button class="btn" onclick="toggleCollapseSelected()" title="Collapse / Expand Branch [C]">Fold</button>
+      <button class="btn btn-saar" id="btnSaarToggle" onclick="toggleSaarPanel()" title="Open Saar Prose Notes & Contemplative Metadata">📝 Saar</button>
+
+      <div class="divider-v"></div>
+
+      <!-- Typography: Size, Bold, Italic, Underline, Auto-Wrap -->
+      <div class="format-group" title="Font Size & Style">
+        <button class="fmt-btn" onclick="changeFontSize(-2)" title="Decrease Font Size">A−</button>
+        <button class="fmt-btn" onclick="changeFontSize(2)" title="Increase Font Size">A+</button>
+        <button class="fmt-btn" id="fmtBold" onclick="toggleFontFormat('bold')" title="Bold [Ctrl+B]"><b>B</b></button>
+        <button class="fmt-btn" id="fmtItalic" onclick="toggleFontFormat('italic')" title="Italic [Ctrl+I]"><i>I</i></button>
+        <button class="fmt-btn" id="fmtUnderline" onclick="toggleFontFormat('underline')" title="Underline [Ctrl+U]"><u>U</u></button>
+        <button class="fmt-btn" id="fmtWrap" onclick="toggleFontFormat('wrap')" title="Toggle Multi-Word Wrap & Fit">↵Wrap</button>
+      </div>
+
+      <!-- Horizontal Alignment: Left, Center, Right, Justify -->
+      <div class="format-group" title="Horizontal Text Alignment">
+        <button class="fmt-btn" id="alignLeft" onclick="setTextAlign('left')" title="Align Left">⇤</button>
+        <button class="fmt-btn" id="alignCenter" onclick="setTextAlign('center')" title="Align Center">⇔</button>
+        <button class="fmt-btn" id="alignRight" onclick="setTextAlign('right')" title="Align Right">⇥</button>
+        <button class="fmt-btn" id="alignJustify" onclick="setTextAlign('justify')" title="Justify Text">≡</button>
+      </div>
+
+      <!-- Vertical Alignment: Top, Middle, Bottom -->
+      <div class="format-group" title="Vertical Text Alignment">
+        <button class="fmt-btn" id="valignTop" onclick="setVerticalAlign('top')" title="Vertical Align Top">⤒</button>
+        <button class="fmt-btn" id="valignMiddle" onclick="setVerticalAlign('middle')" title="Vertical Align Middle">↕</button>
+        <button class="fmt-btn" id="valignBottom" onclick="setVerticalAlign('bottom')" title="Vertical Align Bottom">⤓</button>
+      </div>
+
+      <!-- 5-Color Brand Swatches (Click = Node Accent/Fill, Shift+Click = Solid Fill) -->
+      <div class="swatch-group" id="swatchBar" title="Click: Set Node Color | Shift+Click: Toggle Solid Fill">
+        <span class="swatch" style="background:#002870" onclick="setNodeColor('#002870', event)" title="Primary Navy (#002870)"></span>
+        <span class="swatch" style="background:#FF5539" onclick="setNodeColor('#FF5539', event)" title="Primary Coral (#FF5539)"></span>
+        <span class="swatch" style="background:#1C38F5" onclick="setNodeColor('#1C38F5', event)" title="Secondary Blue (#1C38F5)"></span>
+        <span class="swatch" style="background:#00B290" onclick="setNodeColor('#00B290', event)" title="Secondary Teal (#00B290)"></span>
+        <span class="swatch" style="background:#FFB600" onclick="setNodeColor('#FFB600', event)" title="Secondary Amber (#FFB600)"></span>
+        <button class="fmt-btn" onclick="toggleFillMode()" id="btnFillMode" title="Toggle Outline vs Solid Node Fill">◐</button>
+        <button class="fmt-btn" onclick="switchThemePalette()" id="btnPaletteSwitch" title="Switch House Brand vs Dhyan Mineral Palette">🎨</button>
+      </div>
+
+      <div class="divider-v"></div>
+
+      <button class="btn" onclick="undo()" title="Undo [Ctrl+Z]">↶</button>
+      <button class="btn" onclick="redo()" title="Redo [Ctrl+Y]">↷</button>
+
+      <!-- Export & Open Standards Menu -->
+      <div class="dropdown" id="exportDropdown">
+        <button class="btn btn-primary" onclick="toggleExportMenu(event)">Export ▾</button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" onclick="exportSinglePagePDF()">
+            <span>PDF (Single-Page Full Map)</span>
+            <span class="ext">.pdf</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" onclick="exportFreeMindMM()">
+            <span>FreeMind / XMind Standard (Native)</span>
+            <span class="ext">.mm</span>
+          </button>
+          <button class="dropdown-item" onclick="exportOPML()">
+            <span>OPML 2.0 Outline</span>
+            <span class="ext">.opml</span>
+          </button>
+          <button class="dropdown-item" onclick="exportMarkdown()">
+            <span>Markdown Hierarchy + Saar</span>
+            <span class="ext">.md</span>
+          </button>
+          <button class="dropdown-item" onclick="exportJSON()">
+            <span>Legacy Sutramandal JSON</span>
+            <span class="ext">.json</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" onclick="generateAndDownloadPWAIcons()">
+            <span>Download PWA Icons (192 & 512)</span>
+            <span class="ext">.png</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Contextual Quick-Action Pill Above Selected Node -->
+  <!-- FIXED: ✕ button now strictly dismisses the floating box without deleting the node -->
+  <div id="node-context-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+    <button class="ctx-btn" onclick="editSelectedNode(event)" title="Edit Text">✎ Edit</button>
+    <button class="ctx-btn" onclick="addChildNode(event)" title="Add Child">+ Child</button>
+    <button class="ctx-btn" onclick="addSiblingNode(event)" title="Add Sibling">+ Sibling</button>
+    <button class="ctx-btn" onclick="toggleSaarPanel(event)" title="Open Saar Notes">📝 Saar</button>
+    <button class="ctx-btn" onclick="toggleCollapseSelected(event)" title="Fold / Unfold">Fold</button>
+    <button class="ctx-btn ctx-btn-danger" onclick="deleteSelectedNode(event)" title="Delete Node">🗑</button>
+    <button class="ctx-btn ctx-btn-close" onclick="dismissContextBar(event)" title="Hide Toolbar (Keep Node)">✕</button>
+  </div>
+
+  <!-- Inline Multi-Line Node Text Editor -->
+  <div id="node-editor-wrapper" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
+    <textarea id="node-editor" rows="3" placeholder="Enter Sutra... (Shift+Enter for new line)"></textarea>
+    <div class="editor-footer">
+      <span class="editor-hint">Enter = Save • Shift+Enter = Line Break • Esc = Cancel</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" onclick="closeEditor(false)">Cancel</button>
+        <button class="btn btn-primary" onclick="closeEditor(true)">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saar Contemplative Prose Notes Side-Panel -->
+  <aside id="saar-panel" onpointerdown="event.stopPropagation()">
+    <div class="saar-header">
+      <div>
+        <span class="saar-title">Saar — Contemplative Distillation</span>
+        <span class="saar-sub">Presence is never lost, only Presence is real</span>
+      </div>
+      <button class="ctx-btn ctx-btn-close" onclick="toggleSaarPanel(event)">✕</button>
+    </div>
+    <div class="saar-body">
+      <div class="saar-node-badge" id="saar-node-title">Node: Ekam — Bindu</div>
+      <label class="field-label" style="margin-bottom:0;">Prose Reflections & Sutra Notes (Saved in .mm)</label>
+      <textarea id="saar-notes-input" placeholder="Capture deep contemplative notes, action threads, or prose synthesis for this node..."></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="file-meta" id="saar-char-count">0 words</span>
+        <button class="btn btn-ink" onclick="saveSaarNotes()">Save Note</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Google Drive Folder Picker & Save/Open Vault Modal -->
+  <div class="modal-backdrop" id="driveModalBackdrop">
+    <div class="drive-modal">
+      <div class="modal-header">
+        <span class="modal-title">Google Drive — Sutramandal Vault (.mm Standard)</span>
+        <button class="btn" onclick="closeDriveModal()">Close ✕</button>
+      </div>
+
+      <!-- Folder Navigation & Creation Bar -->
+      <div class="folder-bar">
+        <div>
+          <span class="field-label" style="margin:0;">Target Google Drive Folder</span>
+          <span class="breadcrumb-path" id="driveBreadcrumb">📁 My Drive (Root)</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" id="btnFolderUp" onclick="navigateDriveUp()" style="display:none;">↑ Up</button>
+          <button class="btn" onclick="createNewDriveFolder()">+ New Folder</button>
+        </div>
+      </div>
+
+      <!-- Filename Input & Save Buttons -->
+      <div class="field-group">
+        <label class="field-label">Filename to Save in Current Folder (Native FreeMind/XMind .mm Format)</label>
+        <input type="text" id="driveFilenameInput" class="text-input" placeholder="e.g., ekam-mandal.mm" />
+      </div>
+
+      <div class="save-actions">
+        <button class="btn btn-ink" onclick="saveToDrive(true)">
+          💾 Save as New .mm File
+        </button>
+        <button class="btn btn-primary" id="btnOverwriteDrive" style="display:none;" onclick="saveToDrive(false)">
+          ↻ Overwrite Active .mm File
+        </button>
+      </div>
+
+      <!-- Two-Column Folder & Mindmap Browser -->
+      <div class="browser-grid">
+        <div class="browser-col">
+          <div class="browser-col-header">Subfolders (Click to Open)</div>
+          <div class="file-list" id="driveFolderList">
+            <div class="file-row"><span class="file-meta">Loading folders...</span></div>
+          </div>
+        </div>
+        <div class="browser-col">
+          <div class="browser-col-header">Mindmaps (.mm / .opml / .json)</div>
+          <div class="file-list" id="driveFileList">
+            <div class="file-row"><span class="file-meta">Loading files...</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".mm,.opml,.json" style="display:none" onchange="importMindmapFile(event)" />
+
+  <!-- Main Infinite Mindmap Canvas -->
+  <div id="canvas-container">
+    <canvas id="mindmap-canvas"></canvas>
+  </div>
+
+  <!-- Bottom Telemetry & Zoom Bar -->
+  <footer class="bottom-bar">
+    <div class="control-pill">
+      <span id="telemetry-status">NODES: 4 | HOUSE BRAND PALETTE</span>
+      <span>•</span>
+      <span id="sync-status">READY (.MM NATIVE)</span>
+    </div>
+    <div class="control-pill">
+      <button class="btn" style="padding:3px 8px;" onclick="zoomBy(1.15)">+</button>
+      <span id="zoom-readout">100%</span>
+      <button class="btn" style="padding:3px 8px;" onclick="zoomBy(0.85)">−</button>
+      <button class="btn" style="padding:3px 8px;" onclick="centerMap()">Center</button>
+    </div>
+  </footer>
+
+  <script>
+    /**************************************************************
+     * 1. PWA SERVICE WORKER & NATIVE INSTALL PROMPT HANDLER
+     **************************************************************/
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('Sutramandal SW active:', reg.scope))
+          .catch(err => console.warn('Sutramandal SW error:', err));
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBtn.style.display = 'none';
+      setSyncStatus('APP INSTALLED');
+    });
+
+    /**************************************************************
+     * 2. SUTRAMANDAL STATE, PALETTES & MULTI-LINE RENDER ENGINE
+     **************************************************************/
+    const STORAGE_KEY_MM = 'sutramandal_native_mm_v2';
+    const STORAGE_KEY_META = 'sutramandal_meta_v2';
+    const LEGACY_STORAGE_KEY = 'sutramandal_state_v1';
+
+    const canvas = document.getElementById('mindmap-canvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvas-container');
+    const editorWrapper = document.getElementById('node-editor-wrapper');
+    const editor = document.getElementById('node-editor');
+    const contextBar = document.getElementById('node-context-bar');
+
+    const PALETTES = {
+      brand: {
+        name: 'HOUSE BRAND PALETTE',
+        canvasBg: '#FFFFFF',
+        nodeFill: '#F7F8FA',
+        rootFill: '#002870',
+        rootText: '#FFFFFF',
+        ink: '#002870',
+        ash: '#5A657D',
+        border: '#DCE1EB',
+        swatches: ['#002870', '#FF5539', '#1C38F5', '#00B290', '#FFB600']
+      },
+      dhyan: {
+        name: 'DHYAN MINERAL CANON',
+        canvasBg: '#F7F5F0',
+        nodeFill: '#EFECE6',
+        rootFill: '#1C1B18',
+        rootText: '#F7F5F0',
+        ink: '#1C1B18',
+        ash: '#6E6A63',
+        border: '#DCD7CD',
+        swatches: ['#C84B31', '#D9822B', '#C59B27', '#4A6B5D', '#3B4E6B']
+      }
+    };
+
+    let activePaletteKey = 'brand';
+
+    function currentPalette() {
+      return PALETTES[activePaletteKey];
+    }
+
+    function normalizeNode(n, idx = 0) {
+      const pal = currentPalette();
+      return {
+        id: n.id || ('n_' + Date.now() + '_' + idx),
+        parentId: n.parentId ?? null,
+        text: n.text || 'Untitled Sutra',
+        x: typeof n.x === 'number' ? n.x : 0,
+        y: typeof n.y === 'number' ? n.y : 0,
+        accent: n.accent || pal.swatches[idx % pal.swatches.length],
+        fillMode: n.fillMode || (n.parentId === null ? 'solid' : 'outline'),
+        fontSize: Number(n.fontSize) || (n.parentId === null ? 20 : 16),
+        bold: Boolean(n.bold ?? (n.parentId === null)),
+        italic: Boolean(n.italic ?? false),
+        underline: Boolean(n.underline ?? false),
+        textAlign: n.textAlign || 'center',
+        verticalAlign: n.verticalAlign || 'middle',
+        wrap: n.wrap !== undefined ? Boolean(n.wrap) : true,
+        maxWidth: Number(n.maxWidth) || 220,
+        customHeight: Number(n.customHeight) || 0,
+        saarNotes: n.saarNotes || '',
+        collapsed: Boolean(n.collapsed ?? false)
+      };
+    }
+
+    const DEFAULT_NODES = () => [
+      normalizeNode({ id: 'root', parentId: null, text: 'Ekam — Bindu', x: 0, y: 0, accent: '#002870', fillMode: 'solid', fontSize: 20, bold: true, saarNotes: 'Presence is never lost, only Presence is real.' }, 0),
+      normalizeNode({ id: 'n1', parentId: 'root', text: 'Kshana (Capture)', x: 260, y: -100, accent: '#FF5539' }, 1),
+      normalizeNode({ id: 'n2', parentId: 'root', text: 'Saar (Distillation)', x: 260, y: 0, accent: '#00B290' }, 2),
+      normalizeNode({ id: 'n3', parentId: 'root', text: 'Manas (Continuum)', x: 260, y: 100, accent: '#1C38F5' }, 3)
+    ];
+
+    let state = {
+      nodes: DEFAULT_NODES(),
+      selectedId: 'root',
+      contextBarHidden: false,
+      panX: window.innerWidth / 2,
+      panY: window.innerHeight / 2,
+      scale: 1,
+      driveFileId: null,
+      driveFileName: null
+    };
+
+    let historyStack = [];
+    let redoStack = [];
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify(state.nodes));
+      if (historyStack.length > 40) historyStack.shift();
+      redoStack = [];
+    }
+
+    function undo() {
+      if (!historyStack.length) return;
+      redoStack.push(JSON.stringify(state.nodes));
+      state.nodes = JSON.parse(historyStack.pop()).map(normalizeNode);
+      saveState(false);
+      render();
+    }
+
+    function redo() {
+      if (!redoStack.length) return;
+      historyStack.push(JSON.stringify(state.nodes));
+      state.nodes = JSON.parse(redoStack.pop()).map(normalizeNode);
+      saveState(false);
+      render();
+    }
+
+    /**************************************************************
+     * 3. NATIVE .MM (FREEMIND XML) SERIALIZER & PARSER
+     **************************************************************/
+    function escapeXML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function unescapeXML(str) {
+      return String(str ?? '')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, '&');
+    }
+
+    function serializeNodesToMM(nodesArray) {
+      const root = nodesArray.find(n => !n.parentId) || nodesArray[0];
+
+      function buildMMNode(node) {
+        const children = nodesArray.filter(n => n.parentId === node.id);
+        const posAttr = node.parentId ? ` POSITION="${node.x >= 0 ? 'right' : 'left'}"` : '';
+        const attrs = [
+          `ID="${escapeXML(node.id)}"`,
+          `TEXT="${escapeXML(node.text)}"`,
+          `COLOR="${escapeXML(node.accent)}"`,
+          `FOLDED="${node.collapsed ? 'true' : 'false'}"`,
+          `SUTRA_X="${Math.round(node.x)}"`,
+          `SUTRA_Y="${Math.round(node.y)}"`,
+          `SUTRA_FILL="${escapeXML(node.fillMode)}"`,
+          `SUTRA_SIZE="${node.fontSize}"`,
+          `SUTRA_BOLD="${node.bold}"`,
+          `SUTRA_ITALIC="${node.italic}"`,
+          `SUTRA_UNDERLINE="${node.underline}"`,
+          `SUTRA_ALIGN="${node.textAlign}"`,
+          `SUTRA_VALIGN="${node.verticalAlign}"`,
+          `SUTRA_WRAP="${node.wrap}"`,
+          `SUTRA_MAXW="${node.maxWidth}"`,
+          `SUTRA_NOTES="${escapeXML(node.saarNotes || '')}"`
+        ].join(' ');
+
+        const fontTag = `<font NAME="${node.parentId ? 'Roboto' : 'Tosh A Black'}" SIZE="${node.fontSize}" BOLD="${node.bold}" ITALIC="${node.italic}"/>`;
+        const noteTag = node.saarNotes
+          ? `\n<richcontent TYPE="NOTE"><html><body><p>${escapeXML(node.saarNotes)}</p></body></html></richcontent>`
+          : '';
+
+        if (!children.length) {
+          return `<node ${attrs}${posAttr}>${fontTag}${noteTag}</node>`;
+        }
+        return `<node ${attrs}${posAttr}>\n${fontTag}${noteTag}\n` +
+          children.map(buildMMNode).join('\n') + `\n</node>`;
+      }
+
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SUTRA_PALETTE="${activePaletteKey}">\n${buildMMNode(root)}\n</map>`;
+    }
+
+    function parseMMToNodes(xmlString) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
+      const mapEl = xmlDoc.querySelector('map');
+      if (mapEl && mapEl.getAttribute('SUTRA_PALETTE')) {
+        const p = mapEl.getAttribute('SUTRA_PALETTE');
+        if (PALETTES[p]) applyPaletteTheme(p, false);
+      }
+
+      const rootElem = xmlDoc.querySelector('map > node') || xmlDoc.querySelector('body > outline');
+      if (!rootElem) return null;
+
+      const imported = [];
+      function traverse(elem, parentId, depth, index) {
+        const id = elem.getAttribute('ID') || (parentId ? 'n_' + Math.random().toString(36).slice(2, 8) : 'root');
+        const text = unescapeXML(elem.getAttribute('TEXT') || elem.getAttribute('text') || 'Node');
+        const fontEl = elem.querySelector(':scope > font');
+        const richNoteEl = elem.querySelector(':scope > richcontent[TYPE="NOTE"] p');
+
+        const sx = elem.getAttribute('SUTRA_X');
+        const sy = elem.getAttribute('SUTRA_Y');
+
+        const nodeObj = normalizeNode({
+          id,
+          parentId,
+          text,
+          x: sx !== null ? Number(sx) : depth * 250,
+          y: sy !== null ? Number(sy) : index * 80,
+          accent: elem.getAttribute('COLOR') || currentPalette().swatches[depth % 5],
+          fillMode: elem.getAttribute('SUTRA_FILL') || (parentId ? 'outline' : 'solid'),
+          fontSize: Number(elem.getAttribute('SUTRA_SIZE') || (fontEl && fontEl.getAttribute('SIZE')) || (parentId ? 16 : 20)),
+          bold: (elem.getAttribute('SUTRA_BOLD') || (fontEl && fontEl.getAttribute('BOLD'))) === 'true' || !parentId,
+          italic: (elem.getAttribute('SUTRA_ITALIC') || (fontEl && fontEl.getAttribute('ITALIC'))) === 'true',
+          underline: elem.getAttribute('SUTRA_UNDERLINE') === 'true',
+          textAlign: elem.getAttribute('SUTRA_ALIGN') || 'center',
+          verticalAlign: elem.getAttribute('SUTRA_VALIGN') || 'middle',
+          wrap: elem.getAttribute('SUTRA_WRAP') !== 'false',
+          maxWidth: Number(elem.getAttribute('SUTRA_MAXW') || 220),
+          saarNotes: unescapeXML(elem.getAttribute('SUTRA_NOTES') || (richNoteEl ? richNoteEl.textContent : '')),
+          collapsed: elem.getAttribute('FOLDED') === 'true'
+        }, imported.length);
+
+        imported.push(nodeObj);
+        const childSelector = elem.tagName.toLowerCase() === 'outline' ? ':scope > outline' : ':scope > node';
+        Array.from(elem.querySelectorAll(childSelector)).forEach((ch, idx) => traverse(ch, id, depth + 1, idx - 1));
+      }
+
+      traverse(rootElem, null, 0, 0);
+      return imported.length ? imported : null;
+    }
+
+    // Load saved local state (prefers native .mm, falls back to legacy v1 JSON seamlessly)
+    function loadInitialLocalState() {
+      const savedMM = localStorage.getItem(STORAGE_KEY_MM);
+      const savedMeta = localStorage.getItem(STORAGE_KEY_META);
+      if (savedMeta) {
+        try {
+          const meta = JSON.parse(savedMeta);
+          state.driveFileId = meta.driveFileId || null;
+          state.driveFileName = meta.driveFileName || null;
+          if (meta.palette && PALETTES[meta.palette]) applyPaletteTheme(meta.palette, false);
+        } catch (e) {}
+      }
+      if (savedMM) {
+        const parsedNodes = parseMMToNodes(savedMM);
+        if (parsedNodes) {
+          state.nodes = parsedNodes;
+          return;
+        }
+      }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        try {
+          const parsed = JSON.parse(legacy);
+          if (parsed.nodes && parsed.nodes.length) {
+            state.nodes = parsed.nodes.map(normalizeNode);
+            state.driveFileId = parsed.driveFileId || null;
+            state.driveFileName = parsed.driveFileName || null;
+          }
+        } catch (e) {}
+      }
+    }
+
+    function updateFileHeader() {
+      const label = document.getElementById('active-file-label');
+      label.textContent = state.driveFileName ? state.driveFileName : 'Local (.mm)';
+    }
+
+    function saveState(recordHistory = false) {
+      if (recordHistory) pushHistory();
+      const mmXML = serializeNodesToMM(state.nodes);
+      localStorage.setItem(STORAGE_KEY_MM, mmXML);
+      localStorage.setItem(STORAGE_KEY_META, JSON.stringify({
+        driveFileId: state.driveFileId,
+        driveFileName: state.driveFileName,
+        palette: activePaletteKey
+      }));
+      document.getElementById('telemetry-status').textContent = `NODES: ${state.nodes.length} | ${currentPalette().name}`;
+      updateFileHeader();
+      updateFormatToolbarState();
+      syncSaarPanelWithSelection();
+      setSyncStatus('SAVED (.MM)');
+    }
+
+    function setSyncStatus(msg) {
+      document.getElementById('sync-status').textContent = msg;
+    }
+
+    function isNodeVisible(node) {
+      let curr = node;
+      while (curr && curr.parentId) {
+        const parent = state.nodes.find(n => n.id === curr.parentId);
+        if (!parent) break;
+        if (parent.collapsed) return false;
+        curr = parent;
+      }
+      return true;
+    }
+
+    /**************************************************************
+     * 4. MULTI-WORD AUTO-WRAP, 0.1-IN PADDING & ALIGNMENT ENGINE
+     **************************************************************/
+    const INTERNAL_PAD = 9.6; // 0.1 inch at 96 DPI
+
+    function getNodeFontString(node) {
+      const isRoot = !node.parentId;
+      const style = node.italic ? 'italic ' : '';
+      const weight = node.bold ? (isRoot ? '900 ' : '700 ') : '400 ';
+      const size = `${node.fontSize || (isRoot ? 20 : 16)}px `;
+      const family = isRoot ? '"Tosh A Black", "Roboto", sans-serif' : '"Roboto", sans-serif';
+      return `${style}${weight}${size}${family}`;
+    }
+
+    function computeNodeLayout(ctxTarget, node) {
+      ctxTarget.save();
+      ctxTarget.font = getNodeFontString(node);
+
+      const rawText = (node.text || 'Untitled').trim();
+      const paragraphs = rawText.split('\n');
+      const allWords = rawText.split(/\s+/).filter(Boolean);
+      const shouldWrap = node.wrap !== false && (allWords.length >= 2 || paragraphs.length > 1);
+      const maxTextWidth = shouldWrap ? (node.maxWidth || 210) : 9999;
+
+      const lines = [];
+      paragraphs.forEach(para => {
+        const words = para.split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          lines.push({ text: '', width: 0, words: [] });
+          return;
+        }
+        let currentLine = words[0];
+        let currentWords = [words[0]];
+
+        for (let i = 1; i < words.length; i++) {
+          const word = words[i];
+          const candidate = currentLine + ' ' + word;
+          const m = ctxTarget.measureText(candidate).width;
+          if (shouldWrap && m > maxTextWidth) {
+            lines.push({
+              text: currentLine,
+              width: ctxTarget.measureText(currentLine).width,
+              words: currentWords
+            });
+            currentLine = word;
+            currentWords = [word];
+          } else {
+            currentLine = candidate;
+            currentWords.push(word);
+          }
+        }
+        lines.push({
+          text: currentLine,
+          width: ctxTarget.measureText(currentLine).width,
+          words: currentWords
+        });
+      });
+
+      const lineHeight = Math.round((node.fontSize || 16) * 1.32);
+      const maxLineW = lines.reduce((m, l) => Math.max(m, l.width), 0);
+      const binduAllowance = 18; // Left bindu dot clearance
+      const contentW = Math.max(maxLineW, 64);
+      const totalTextH = lines.length * lineHeight;
+
+      const w = Math.max(contentW + INTERNAL_PAD * 2 + binduAllowance, 108);
+      const h = Math.max(totalTextH + INTERNAL_PAD * 2, node.customHeight || (node.parentId ? 40 : 48));
+
+      ctxTarget.restore();
+      return { w, h, lines, lineHeight, totalTextH, maxLineW, binduAllowance };
+    }
+
+    function measureNode(ctxTarget, node) {
+      const { w, h } = computeNodeLayout(ctxTarget, node);
+      return { w, h };
+    }
+
+    function drawMapOnContext(ctxTarget, offsetX, offsetY, scaleFactor, showSelection = true) {
+      const pal = currentPalette();
+      ctxTarget.save();
+      ctxTarget.translate(offsetX, offsetY);
+      ctxTarget.scale(scaleFactor, scaleFactor);
+
+      const visibleNodes = state.nodes.filter(isNodeVisible);
+
+      // 1. Draw organic Sutra connectors
+      visibleNodes.forEach(node => {
+        if (!node.parentId) return;
+        const parent = visibleNodes.find(n => n.id === node.parentId);
+        if (!parent) return;
+
+        ctxTarget.beginPath();
+        const midX = (parent.x + node.x) / 2;
+        ctxTarget.moveTo(parent.x, parent.y);
+        ctxTarget.bezierCurveTo(midX, parent.y, midX, node.y, node.x, node.y);
+        ctxTarget.strokeStyle = node.accent || pal.ink;
+        ctxTarget.lineWidth = 2;
+        ctxTarget.stroke();
+      });
+
+      // 2. Draw Nodes with Auto-Wrap, Alignment & Typography
+      visibleNodes.forEach(node => {
+        const isRoot = !node.parentId;
+        const isSelected = showSelection && node.id === state.selectedId;
+        const layout = computeNodeLayout(ctxTarget, node);
+        const { w, h, lines, lineHeight, totalTextH, binduAllowance } = layout;
+        const rx = node.x - w / 2;
+        const ry = node.y - h / 2;
+
+        // Selection halo
+        if (isSelected) {
+          ctxTarget.beginPath();
+          ctxTarget.roundRect(rx - 4, ry - 4, w + 8, h + 8, 6);
+          ctxTarget.fillStyle = 'rgba(255, 85, 57, 0.16)';
+          ctxTarget.fill();
+        }
+
+        const isSolid = node.fillMode === 'solid' || isRoot;
+        const fillHex = isSolid ? (node.accent || pal.rootFill) : pal.nodeFill;
+        const textHex = isSolid ? '#FFFFFF' : pal.ink;
+
+        // Node Box (minimal 4px corner rounding per brand standard)
+        ctxTarget.beginPath();
+        ctxTarget.roundRect(rx, ry, w, h, 4);
+        ctxTarget.fillStyle = fillHex;
+        ctxTarget.fill();
+
+        ctxTarget.lineWidth = isSelected ? 2.4 : 1.4;
+        ctxTarget.strokeStyle = isSelected ? '#FF5539' : (node.accent || pal.border);
+        ctxTarget.stroke();
+
+        // Bindu dot on left of node
+        const binduX = rx + INTERNAL_PAD + 4;
+        ctxTarget.beginPath();
+        ctxTarget.arc(binduX, node.y, isRoot ? 4.5 : 3.8, 0, Math.PI * 2);
+        ctxTarget.fillStyle = isSolid ? '#FFFFFF' : (node.accent || '#FF5539');
+        ctxTarget.fill();
+
+        // Text Box Area (respecting 0.1-inch internal padding + bindu clearance)
+        const textLeft = rx + INTERNAL_PAD + binduAllowance;
+        const textRight = rx + w - INTERNAL_PAD;
+        const textAreaW = textRight - textLeft;
+
+        // Vertical Alignment Calculation (Top, Middle, Bottom)
+        let startY = node.y - totalTextH / 2 + lineHeight / 2;
+        if (node.verticalAlign === 'top') {
+          startY = ry + INTERNAL_PAD + lineHeight / 2;
+        } else if (node.verticalAlign === 'bottom') {
+          startY = ry + h - INTERNAL_PAD - totalTextH + lineHeight / 2;
+        }
+
+        ctxTarget.font = getNodeFontString(node);
+        ctxTarget.fillStyle = textHex;
+        ctxTarget.textBaseline = 'middle';
+
+        lines.forEach((lineObj, idx) => {
+          const ly = startY + idx * lineHeight;
+          const isLastLine = idx === lines.length - 1;
+          const align = node.textAlign || 'center';
+
+          let drawX = textLeft + textAreaW / 2;
+          if (align === 'left' || (align === 'justify' && (isLastLine || lineObj.words.length <= 1))) {
+            ctxTarget.textAlign = 'left';
+            drawX = textLeft;
+            ctxTarget.fillText(lineObj.text, drawX, ly);
+          } else if (align === 'right') {
+            ctxTarget.textAlign = 'right';
+            drawX = textRight;
+            ctxTarget.fillText(lineObj.text, drawX, ly);
+          } else if (align === 'justify' && lineObj.words.length > 1 && !isLastLine) {
+            ctxTarget.textAlign = 'left';
+            const totalWordsWidth = lineObj.words.reduce((acc, wStr) => acc + ctxTarget.measureText(wStr).width, 0);
+            const gap = (textAreaW - totalWordsWidth) / (lineObj.words.length - 1);
+            let cursorX = textLeft;
+            lineObj.words.forEach(wStr => {
+              ctxTarget.fillText(wStr, cursorX, ly);
+              cursorX += ctxTarget.measureText(wStr).width + gap;
+            });
+          } else {
+            ctxTarget.textAlign = 'center';
+            drawX = textLeft + textAreaW / 2;
+            ctxTarget.fillText(lineObj.text, drawX, ly);
+          }
+
+          // Optional Underline
+          if (node.underline && lineObj.width > 0) {
+            let ulStart = textLeft;
+            let ulWidth = lineObj.width;
+            if (align === 'center') ulStart = textLeft + (textAreaW - lineObj.width) / 2;
+            else if (align === 'right') ulStart = textRight - lineObj.width;
+            else if (align === 'justify' && !isLastLine && lineObj.words.length > 1) ulWidth = textAreaW;
+
+            ctxTarget.beginPath();
+            ctxTarget.moveTo(ulStart, ly + (node.fontSize || 16) * 0.45);
+            ctxTarget.lineTo(ulStart + ulWidth, ly + (node.fontSize || 16) * 0.45);
+            ctxTarget.strokeStyle = textHex;
+            ctxTarget.lineWidth = 1.2;
+            ctxTarget.stroke();
+          }
+        });
+
+        // Saar Prose Note Indicator Pill (Top-Right Corner)
+        if (node.saarNotes && node.saarNotes.trim().length > 0) {
+          ctxTarget.beginPath();
+          ctxTarget.arc(rx + w - 6, ry + 6, 4.5, 0, Math.PI * 2);
+          ctxTarget.fillStyle = '#00B290';
+          ctxTarget.fill();
+        }
+
+        // Collapsed children badge
+        const childCount = state.nodes.filter(c => c.parentId === node.id).length;
+        if (node.collapsed && childCount > 0) {
+          ctxTarget.beginPath();
+          ctxTarget.arc(rx + w + 11, node.y, 9, 0, Math.PI * 2);
+          ctxTarget.fillStyle = node.accent || '#FF5539';
+          ctxTarget.fill();
+          ctxTarget.font = '700 10px "Space Mono", monospace';
+          ctxTarget.fillStyle = '#FFF';
+          ctxTarget.textAlign = 'center';
+          ctxTarget.fillText(`+${childCount}`, rx + w + 11, node.y + 0.5);
+        }
+      });
+
+      ctxTarget.restore();
+    }
+
+    function updateFloatingContextBar() {
+      const sel = state.nodes.find(n => n.id === state.selectedId);
+      if (!sel || editingNode || state.contextBarHidden || !isNodeVisible(sel)) {
+        contextBar.style.display = 'none';
+        return;
+      }
+      const { h } = measureNode(ctx, sel);
+      const sx = sel.x * state.scale + state.panX;
+      const sy = (sel.y - h / 2) * state.scale + state.panY - 10;
+      contextBar.style.display = 'flex';
+      contextBar.style.left = `${Math.min(Math.max(sx, 160), window.innerWidth - 160)}px`;
+      contextBar.style.top = `${Math.max(sy, 76)}px`;
+    }
+
+    function dismissContextBar(e) {
+      if (e) e.stopPropagation();
+      state.contextBarHidden = true;
+      contextBar.style.display = 'none';
+      setSyncStatus('TOOLBAR HIDDEN (NODE KEPT)');
+    }
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function render() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      drawMapOnContext(ctx, state.panX, state.panY, state.scale, true);
+      document.getElementById('zoom-readout').textContent = `${Math.round(state.scale * 100)}%`;
+      updateFloatingContextBar();
+    }
+
+    /**************************************************************
+     * 5. RELIABLE DESKTOP & MOBILE INTERACTION + SAFE DISMISSAL
+     **************************************************************/
+    let isPanning = false;
+    let candidateNode = null;
+    let isDraggingNode = false;
+    let downScreenX = 0, downScreenY = 0;
+    let offsetWorldX = 0, offsetWorldY = 0;
+    let lastTapTime = 0;
+    let lastTapNodeId = null;
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - state.panX) / state.scale,
+        y: (sy - state.panY) / state.scale
+      };
+    }
+
+    function findNodeAt(wx, wy) {
+      const visible = state.nodes.filter(isNodeVisible);
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const n = visible[i];
+        const { w, h } = measureNode(ctx, n);
+        if (wx >= n.x - w / 2 && wx <= n.x + w / 2 && wy >= n.y - h / 2 && wy <= n.y + h / 2) {
+          return n;
+        }
+      }
+      return null;
+    }
+
+    container.addEventListener('pointerdown', (e) => {
+      if (e.target !== canvas) return;
+      if (editingNode) closeEditor(true);
+
+      downScreenX = e.clientX;
+      downScreenY = e.clientY;
+      const world = screenToWorld(e.clientX, e.clientY);
+      const hit = findNodeAt(world.x, world.y);
+
+      if (hit) {
+        const now = Date.now();
+        if (lastTapNodeId === hit.id && (now - lastTapTime) < 360) {
+          state.selectedId = hit.id;
+          state.contextBarHidden = false;
+          render();
+          openEditor(hit);
+          lastTapTime = 0;
+          return;
+        }
+        lastTapTime = now;
+        lastTapNodeId = hit.id;
+
+        state.selectedId = hit.id;
+        state.contextBarHidden = false;
+        candidateNode = hit;
+        isDraggingNode = false;
+        offsetWorldX = world.x - hit.x;
+        offsetWorldY = world.y - hit.y;
+        updateFormatToolbarState();
+        syncSaarPanelWithSelection();
+      } else {
+        // Clicking empty canvas cleanly hides the floating edit box so you can view the map distraction-free
+        lastTapNodeId = null;
+        state.contextBarHidden = true;
+        isPanning = true;
+        container.classList.add('dragging');
+      }
+      render();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const dx = e.clientX - downScreenX;
+      const dy = e.clientY - downScreenY;
+
+      if (candidateNode) {
+        if (!isDraggingNode && Math.hypot(dx, dy) > 5) {
+          pushHistory();
+          isDraggingNode = true;
+        }
+        if (isDraggingNode) {
+          const world = screenToWorld(e.clientX, e.clientY);
+          candidateNode.x = world.x - offsetWorldX;
+          candidateNode.y = world.y - offsetWorldY;
+          render();
+        }
+      } else if (isPanning) {
+        state.panX += e.clientX - downScreenX;
+        state.panY += e.clientY - downScreenY;
+        downScreenX = e.clientX;
+        downScreenY = e.clientY;
+        render();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDraggingNode) saveState(false);
+      candidateNode = null;
+      isDraggingNode = false;
+      isPanning = false;
+      container.classList.remove('dragging');
+    });
+
+    container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.08 : 0.92;
+      zoomBy(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    function zoomBy(factor, cx = window.innerWidth / 2, cy = window.innerHeight / 2) {
+      const newScale = Math.min(Math.max(state.scale * factor, 0.25), 3.0);
+      state.panX = cx - (cx - state.panX) * (newScale / state.scale);
+      state.panY = cy - (cy - state.panY) * (newScale / state.scale);
+      state.scale = newScale;
+      render();
+    }
+
+    function centerMap() {
+      state.panX = window.innerWidth / 2;
+      state.panY = window.innerHeight / 2;
+      state.scale = 1;
+      render();
+    }
+
+    /**************************************************************
+     * 6. NODE EDITING, FORMATTING, ALIGNMENT & SAAR SIDE-PANEL
+     **************************************************************/
+    let editingNode = null;
+
+    function getSelectedNode() {
+      return state.nodes.find(n => n.id === state.selectedId) || state.nodes[0];
+    }
+
+    function updateFormatToolbarState() {
+      const node = getSelectedNode();
+      if (!node) return;
+      document.getElementById('fmtBold').classList.toggle('active', Boolean(node.bold));
+      document.getElementById('fmtItalic').classList.toggle('active', Boolean(node.italic));
+      document.getElementById('fmtUnderline').classList.toggle('active', Boolean(node.underline));
+      document.getElementById('fmtWrap').classList.toggle('active', node.wrap !== false);
+
+      ['Left', 'Center', 'Right', 'Justify'].forEach(dir => {
+        const btn = document.getElementById('align' + dir);
+        if (btn) btn.classList.toggle('active', (node.textAlign || 'center') === dir.toLowerCase());
+      });
+
+      ['Top', 'Middle', 'Bottom'].forEach(vdir => {
+        const btn = document.getElementById('valign' + vdir);
+        if (btn) btn.classList.toggle('active', (node.verticalAlign || 'middle') === vdir.toLowerCase());
+      });
+    }
+
+    function changeFontSize(delta) {
+      const node = getSelectedNode();
+      if (!node) return;
+      pushHistory();
+      node.fontSize = Math.min(Math.max((node.fontSize || 16) + delta, 11), 36);
+      saveState(false);
+      render();
+    }
+
+    function toggleFontFormat(prop) {
+      const node = getSelectedNode();
+      if (!node) return;
+      pushHistory();
+      node[prop] = !node[prop];
+      saveState(false);
+      render();
+    }
+
+    function setTextAlign(alignVal) {
+      const node = getSelectedNode();
+      if (!node) return;
+      pushHistory();
+      node.textAlign = alignVal;
+      saveState(false);
+      render();
+    }
+
+    function setVerticalAlign(valignVal) {
+      const node = getSelectedNode();
+      if (!node) return;
+      pushHistory();
+      node.verticalAlign = valignVal;
+      saveState(false);
+      render();
+    }
+
+    function toggleFillMode() {
+      const node = getSelectedNode();
+      if (!node) return;
+      pushHistory();
+      node.fillMode = node.fillMode === 'solid' ? 'outline' : 'solid';
+      saveState(false);
+      render();
+    }
+
+    function applyPaletteTheme(paletteKey, record = true) {
+      activePaletteKey = paletteKey;
+      document.body.classList.toggle('theme-dhyan', paletteKey === 'dhyan');
+      const swatches = document.querySelectorAll('#swatchBar .swatch');
+      const colors = PALETTES[paletteKey].swatches;
+      swatches.forEach((el, idx) => {
+        if (colors[idx]) {
+          el.style.background = colors[idx];
+          el.setAttribute('onclick', `setNodeColor('${colors[idx]}', event)`);
+        }
+      });
+      if (record) saveState(false);
+      render();
+    }
+
+    function switchThemePalette() {
+      const nextKey = activePaletteKey === 'brand' ? 'dhyan' : 'brand';
+      applyPaletteTheme(nextKey, true);
+      setSyncStatus(`PALETTE: ${currentPalette().name}`);
+    }
+
+    function editSelectedNode(e) {
+      if (e) e.stopPropagation();
+      const target = getSelectedNode();
+      if (target) openEditor(target);
+    }
+
+    function openEditor(node) {
+      editingNode = node;
+      contextBar.style.display = 'none';
+      const sx = node.x * state.scale + state.panX;
+      const sy = node.y * state.scale + state.panY;
+      editorWrapper.style.display = 'flex';
+      editorWrapper.style.left = `${Math.min(Math.max(sx, 150), window.innerWidth - 150)}px`;
+      editorWrapper.style.top = `${Math.min(Math.max(sy, 90), window.innerHeight - 90)}px`;
+      editor.value = node.text;
+      setTimeout(() => {
+        editor.focus();
+        editor.select();
+      }, 20);
+    }
+
+    function closeEditor(commit = true) {
+      if (!editingNode) return;
+      if (commit) {
+        const nextText = editor.value.trim() || 'Untitled';
+        if (nextText !== editingNode.text) {
+          pushHistory();
+          editingNode.text = nextText;
+          saveState(false);
+        }
+      }
+      editingNode = null;
+      editorWrapper.style.display = 'none';
+      render();
+    }
+
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeEditor(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeEditor(false);
+      }
+    });
+
+    // Saar Prose Notes Side-Panel Logic
+    function toggleSaarPanel(e) {
+      if (e) e.stopPropagation();
+      const panel = document.getElementById('saar-panel');
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open')) {
+        syncSaarPanelWithSelection();
+        document.getElementById('saar-notes-input').focus();
+      }
+    }
+
+    function syncSaarPanelWithSelection() {
+      const node = getSelectedNode();
+      if (!node) return;
+      document.getElementById('saar-node-title').textContent = `Node: ${node.text.replace(/\n/g, ' ')}`;
+      const input = document.getElementById('saar-notes-input');
+      input.value = node.saarNotes || '';
+      updateSaarWordCount();
+    }
+
+    function updateSaarWordCount() {
+      const val = document.getElementById('saar-notes-input').value.trim();
+      const count = val ? val.split(/\s+/).length : 0;
+      document.getElementById('saar-char-count').textContent = `${count} word${count === 1 ? '' : 's'}`;
+    }
+
+    document.getElementById('saar-notes-input').addEventListener('input', () => {
+      const node = getSelectedNode();
+      if (!node) return;
+      node.saarNotes = document.getElementById('saar-notes-input').value;
+      updateSaarWordCount();
+      saveState(false);
+      render();
+    });
+
+    function saveSaarNotes() {
+      saveState(false);
+      setSyncStatus('SAAR NOTE SAVED (.MM)');
+    }
+
+    function createNewMap() {
+      if (!confirm('Create a new Sutramandal map? Unsaved changes on the current canvas will be replaced.')) return;
+      pushHistory();
+      state.nodes = DEFAULT_NODES();
+      state.selectedId = 'root';
+      state.contextBarHidden = false;
+      state.driveFileId = null;
+      state.driveFileName = null;
+      saveState(false);
+      centerMap();
+      setSyncStatus('NEW MANDAL CREATED');
+    }
+
+    function addChildNode(e) {
+      if (e) e.stopPropagation();
+      const parent = getSelectedNode();
+      pushHistory();
+      parent.collapsed = false;
+      const siblings = state.nodes.filter(n => n.parentId === parent.id);
+      const swatches = currentPalette().swatches;
+      const newNode = normalizeNode({
+        id: 'n_' + Date.now(),
+        parentId: parent.id,
+        text: 'New Sutra',
+        x: parent.x + 250,
+        y: parent.y + (siblings.length * 72) - 36,
+        accent: parent.parentId ? parent.accent : swatches[siblings.length % swatches.length],
+        collapsed: false
+      }, state.nodes.length);
+      state.nodes.push(newNode);
+      state.selectedId = newNode.id;
+      state.contextBarHidden = false;
+      saveState(false);
+      render();
+      openEditor(newNode);
+    }
+
+    function addSiblingNode(e) {
+      if (e) e.stopPropagation();
+      const current = getSelectedNode();
+      if (!current || !current.parentId) return addChildNode(e);
+      pushHistory();
+      const newNode = normalizeNode({
+        id: 'n_' + Date.now(),
+        parentId: current.parentId,
+        text: 'New Sutra',
+        x: current.x,
+        y: current.y + 72,
+        accent: current.accent,
+        collapsed: false
+      }, state.nodes.length);
+      state.nodes.push(newNode);
+      state.selectedId = newNode.id;
+      state.contextBarHidden = false;
+      saveState(false);
+      render();
+      openEditor(newNode);
+    }
+
+    function toggleCollapseSelected(e) {
+      if (e) e.stopPropagation();
+      const current = getSelectedNode();
+      if (!current) return;
+      current.collapsed = !current.collapsed;
+      saveState(false);
+      render();
+    }
+
+    function setNodeColor(hex, e) {
+      const current = getSelectedNode();
+      if (!current) return;
+      pushHistory();
+      current.accent = hex;
+      if (e && e.shiftKey) {
+        current.fillMode = current.fillMode === 'solid' ? 'outline' : 'solid';
+      }
+      saveState(false);
+      render();
+    }
+
+    function deleteSelectedNode(e) {
+      if (e) e.stopPropagation();
+      if (!state.selectedId || state.selectedId === 'root') return;
+      pushHistory();
+      const toRemove = new Set([state.selectedId]);
+      let added = true;
+      while (added) {
+        added = false;
+        state.nodes.forEach(n => {
+          if (toRemove.has(n.parentId) && !toRemove.has(n.id)) {
+            toRemove.add(n.id);
+            added = true;
+          }
+        });
+      }
+      state.nodes = state.nodes.filter(n => !toRemove.has(n.id));
+      state.selectedId = 'root';
+      state.contextBarHidden = true;
+      saveState(false);
+      render();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (editingNode || document.activeElement === document.getElementById('saar-notes-input') || document.getElementById('driveModalBackdrop').classList.contains('open')) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleFontFormat('bold'); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') { e.preventDefault(); toggleFontFormat('italic'); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'u') { e.preventDefault(); toggleFontFormat('underline'); }
+      else if (e.key === 'Escape') { e.preventDefault(); dismissContextBar(); }
+      else if (e.key === 'Tab') { e.preventDefault(); addChildNode(); }
+      else if (e.key === 'Enter') { e.preventDefault(); addSiblingNode(); }
+      else if (e.key === 'F2' || e.key.toLowerCase() === 'e') { e.preventDefault(); editSelectedNode(); }
+      else if (e.key.toLowerCase() === 'c') { e.preventDefault(); toggleCollapseSelected(); }
+      else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); deleteSelectedNode(); }
+    });
+
+    /**************************************************************
+     * 7. GOOGLE DRIVE VAULT — NATIVE .MM FORMAT STORAGE
+     **************************************************************/
+    const CLIENT_ID = '1004652114015-qrnt4qp1v7si4s4c7uo0ujtv58c9lodm.apps.googleusercontent.com';
+    const SCOPES = 'https://www.googleapis.com/auth/drive.file';
+    let tokenClient = null;
+    let accessToken = null;
+
+    let folderStack = [{ id: 'root', name: 'My Drive (Root)' }];
+
+    function currentDriveFolder() {
+      return folderStack[folderStack.length - 1];
+    }
+
+    function openDriveDialog(forceConsent = false) {
+      if (!window.google || !google.accounts) {
+        alert('Google Identity Services still loading. Please try again in a moment.');
+        return;
+      }
+      if (accessToken && !forceConsent) {
+        showDriveModalUI();
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: async (resp) => {
+          if (resp.error) {
+            alert('Google Auth Error: ' + resp.error);
+            return;
+          }
+          accessToken = resp.access_token;
+          showDriveModalUI();
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: forceConsent ? 'consent' : '' });
+    }
+
+    async function showDriveModalUI() {
+      const backdrop = document.getElementById('driveModalBackdrop');
+      const nameInput = document.getElementById('driveFilenameInput');
+      const overwriteBtn = document.getElementById('btnOverwriteDrive');
+
+      backdrop.classList.add('open');
+      nameInput.value = state.driveFileName
+        ? state.driveFileName.replace(/\.(sutramandal\.json|json|mm|opml)$/, '')
+        : getRootSlug();
+
+      overwriteBtn.style.display = state.driveFileId ? 'inline-flex' : 'none';
+      await refreshDriveFolderContents();
+    }
+
+    function closeDriveModal() {
+      document.getElementById('driveModalBackdrop').classList.remove('open');
+    }
+
+    function updateBreadcrumbUI() {
+      const pathText = folderStack.map(f => f.name).join(' / ');
+      document.getElementById('driveBreadcrumb').textContent = `📁 ${pathText}`;
+      document.getElementById('btnFolderUp').style.display = folderStack.length > 1 ? 'inline-flex' : 'none';
+    }
+
+    async function enterDriveFolder(folderId, folderName) {
+      folderStack.push({ id: folderId, name: folderName });
+      await refreshDriveFolderContents();
+    }
+
+    async function navigateDriveUp() {
+      if (folderStack.length > 1) {
+        folderStack.pop();
+        await refreshDriveFolderContents();
+      }
+    }
+
+    async function createNewDriveFolder() {
+      const folderName = prompt('Enter new folder name to create inside ' + currentDriveFolder().name + ':', 'Sutramandal');
+      if (!folderName || !folderName.trim()) return;
+
+      const parentId = currentDriveFolder().id;
+      const bodyPayload = {
+        name: folderName.trim(),
+        mimeType: 'application/vnd.google-apps.folder'
+      };
+      if (parentId && parentId !== 'root') {
+        bodyPayload.parents = [parentId];
+      }
+
+      const res = await fetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bodyPayload)
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        folderStack.push({ id: data.id, name: data.name });
+        await refreshDriveFolderContents();
+      } else {
+        const errMsg = data.error?.message || 'Permission denied';
+        if (confirm(`Could not create folder (${errMsg}).\n\nClick OK to re-authorize Google Drive.`)) {
+          openDriveDialog(true);
+        }
+      }
+    }
+
+    async function refreshDriveFolderContents() {
+      updateBreadcrumbUI();
+      const folderListEl = document.getElementById('driveFolderList');
+      const fileListEl = document.getElementById('driveFileList');
+      folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">Loading folders...</span></div>`;
+      fileListEl.innerHTML = `<div class="file-row"><span class="file-meta">Loading mindmaps...</span></div>`;
+
+      const parentId = currentDriveFolder().id;
+
+      try {
+        const folderFilter = parentId === 'root'
+          ? `mimeType = 'application/vnd.google-apps.folder' and trashed = false`
+          : `'${parentId}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+
+        const resFolders = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(folderFilter)}&orderBy=name&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        const dataFolders = await resFolders.json();
+
+        if (!resFolders.ok) {
+          throw new Error(dataFolders.error?.message || 'Auth error');
+        }
+
+        const folders = dataFolders.files || [];
+        if (!folders.length) {
+          folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">No Sutramandal folders yet. Click "+ New Folder" above.</span></div>`;
+        } else {
+          folderListEl.innerHTML = folders.map(f => `
+            <div class="file-row" style="cursor:pointer;" onclick="enterDriveFolder('${f.id}', '${f.name.replace(/'/g, "\\'")}')">
+              <span>📁 <strong>${f.name}</strong></span>
+              <span class="btn" style="padding:2px 6px;">Open ▸</span>
+            </div>
+          `).join('');
+        }
+
+        const fileFilter = parentId === 'root'
+          ? `mimeType != 'application/vnd.google-apps.folder' and trashed = false`
+          : `'${parentId}' in parents and mimeType != 'application/vnd.google-apps.folder' and trashed = false`;
+
+        const resFiles = await fetch(`https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(fileFilter)}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)`, {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        const dataFiles = await resFiles.json();
+        const files = (dataFiles.files || []).filter(f => f.name.endsWith('.mm') || f.name.endsWith('.opml') || f.name.endsWith('.json'));
+
+        if (!files.length) {
+          fileListEl.innerHTML = `<div class="file-row"><span class="file-meta">No saved mindmaps here yet.</span></div>`;
+        } else {
+          fileListEl.innerHTML = files.map(f => {
+            const dateStr = new Date(f.modifiedTime).toLocaleDateString();
+            const isCurrent = f.id === state.driveFileId;
+            return `
+              <div class="file-row">
+                <div>
+                  <strong>${f.name}</strong> ${isCurrent ? '<span style="color:#FF5539;font-size:0.7rem;">(Active)</span>' : ''}
+                  <span class="file-meta">${dateStr}</span>
+                </div>
+                <button class="btn" onclick="loadFromDrive('${f.id}', '${f.name.replace(/'/g, "\\'")}')">Load</button>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        folderListEl.innerHTML = `
+          <div class="file-row" style="flex-direction:column; align-items:flex-start;">
+            <span class="file-meta" style="color:#FF5539;">Drive Permission Needed: ${err.message}</span>
+            <button class="btn btn-primary" style="margin-top:6px;" onclick="openDriveDialog(true)">Re-Authorize Google Drive</button>
+          </div>`;
+      }
+    }
+
+    // Native .mm FreeMind XML uploader to Google Drive
+    async function saveToDrive(saveAsNew = true) {
+      const rawName = document.getElementById('driveFilenameInput').value.trim() || getRootSlug();
+      const cleanBase = rawName.replace(/\.(sutramandal\.json|json|mm|opml)$/i, '');
+      const finalName = `${cleanBase}.mm`;
+
+      setSyncStatus('SAVING .MM TO DRIVE...');
+      const fileContent = serializeNodesToMM(state.nodes);
+
+      const isUpdate = !saveAsNew && state.driveFileId;
+      const parentId = currentDriveFolder().id;
+
+      const metadata = {
+        name: finalName,
+        mimeType: 'application/xml'
+      };
+
+      if (!isUpdate && parentId && parentId !== 'root') {
+        metadata.parents = [parentId];
+      }
+
+      const boundary = '-------sutramandal_mm_boundary';
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelim = `\r\n--${boundary}--`;
+
+      const multipartBody =
+        delimiter +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify(metadata) +
+        delimiter +
+        'Content-Type: application/xml; charset=UTF-8\r\n\r\n' +
+        fileContent +
+        closeDelim;
+
+      const url = isUpdate
+        ? `https://www.googleapis.com/upload/drive/v3/files/${state.driveFileId}?uploadType=multipart`
+        : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+      try {
+        const res = await fetch(url, {
+          method: isUpdate ? 'PATCH' : 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body: multipartBody
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          state.driveFileId = data.id;
+          state.driveFileName = finalName;
+          saveState(false);
+          setSyncStatus(`SAVED: ${finalName}`);
+          document.getElementById('btnOverwriteDrive').style.display = 'inline-flex';
+          await refreshDriveFolderContents();
+        } else {
+          const errDetail = data.error?.message || JSON.stringify(data);
+          setSyncStatus('DRIVE SAVE ERROR');
+          if (confirm(`Google Drive Error (${res.status}): ${errDetail}\n\nClick OK to re-authorize Drive permissions.`)) {
+            openDriveDialog(true);
+          }
+        }
+      } catch (networkErr) {
+        alert('Network error while saving to Google Drive: ' + networkErr.message);
+        setSyncStatus('DRIVE NETWORK ERROR');
+      }
+    }
+
+    async function loadFromDrive(fileId, fileName) {
+      setSyncStatus('LOADING FROM DRIVE...');
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      });
+      if (res.ok) {
+        const textContent = await res.text();
+        pushHistory();
+        if (fileName.endsWith('.json')) {
+          const data = JSON.parse(textContent);
+          if (data.nodes) state.nodes = data.nodes.map(normalizeNode);
+        } else {
+          const parsedNodes = parseMMToNodes(textContent);
+          if (parsedNodes) state.nodes = parsedNodes;
+        }
+        state.driveFileId = fileId;
+        state.driveFileName = fileName;
+        state.selectedId = 'root';
+        saveState(false);
+        centerMap();
+        closeDriveModal();
+        setSyncStatus(`LOADED: ${fileName}`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert('Unable to load file: ' + (err.error?.message || res.status));
+      }
+    }
+
+    /**************************************************************
+     * 8. EXPORT ENGINE: SINGLE-PAGE PDF, .MM, .OPML, .MD & ICONS
+     **************************************************************/
+    function toggleExportMenu(e) {
+      e.stopPropagation();
+      document.getElementById('exportDropdown').classList.toggle('open');
+    }
+    window.addEventListener('click', () => {
+      document.getElementById('exportDropdown').classList.remove('open');
+    });
+
+    async function exportSinglePagePDF() {
+      await document.fonts.ready;
+      const pal = currentPalette();
+      const visibleNodes = state.nodes.filter(isNodeVisible);
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      visibleNodes.forEach(n => {
+        const { w, h } = measureNode(ctx, n);
+        minX = Math.min(minX, n.x - w / 2);
+        maxX = Math.max(maxX, n.x + w / 2);
+        minY = Math.min(minY, n.y - h / 2);
+        maxY = Math.max(maxY, n.y + h / 2);
+      });
+
+      const margin = 80;
+      const exportWidth = Math.max((maxX - minX) + margin * 2, 800);
+      const exportHeight = Math.max((maxY - minY) + margin * 2 + 50, 500);
+
+      const scaleDPI = 2;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = exportWidth * scaleDPI;
+      offCanvas.height = exportHeight * scaleDPI;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.scale(scaleDPI, scaleDPI);
+
+      offCtx.fillStyle = pal.canvasBg;
+      offCtx.fillRect(0, 0, exportWidth, exportHeight);
+      drawMapOnContext(offCtx, -minX + margin, -minY + margin, 1, false);
+
+      offCtx.font = '400 11px "Space Mono", monospace';
+      offCtx.fillStyle = pal.ash;
+      offCtx.textAlign = 'right';
+      offCtx.fillText('SUTRAMANDAL — SUTRA LABS // PRESENCE IS NEVER LOST, ONLY PRESENCE IS REAL', exportWidth - 32, exportHeight - 22);
+
+      const imgData = offCanvas.toDataURL('image/png', 1.0);
+      const { jsPDF } = window.jspdf;
+      const orientation = exportWidth >= exportHeight ? 'landscape' : 'portrait';
+
+      const pdf = new jsPDF({
+        orientation,
+        unit: 'pt',
+        format: [exportWidth, exportHeight]
+      });
+
+      pdf.addImage(imgData, 'PNG', 0, 0, exportWidth, exportHeight);
+      pdf.save(`${getRootSlug()}-sutramandal.pdf`);
+      setSyncStatus('SINGLE-PAGE PDF EXPORTED');
+    }
+
+    function exportFreeMindMM() {
+      const xml = serializeNodesToMM(state.nodes);
+      downloadFile(xml, `${getRootSlug()}.mm`, 'application/xml');
+      setSyncStatus('.MM EXPORTED');
+    }
+
+    function exportOPML() {
+      const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
+      function buildOutline(node) {
+        const children = state.nodes.filter(n => n.parentId === node.id);
+        const noteAttr = node.saarNotes ? ` _note="${escapeXML(node.saarNotes)}"` : '';
+        if (!children.length) return `<outline text="${escapeXML(node.text)}"${noteAttr} />`;
+        return `<outline text="${escapeXML(node.text)}"${noteAttr}>\n${children.map(buildOutline).join('\n')}\n</outline>`;
+      }
+      const opml = `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">\n<head><title>${escapeXML(root.text)}</title></head>\n<body>\n${buildOutline(root)}\n</body>\n</opml>`;
+      downloadFile(opml, `${getRootSlug()}.opml`, 'text/x-opml');
+      setSyncStatus('.OPML EXPORTED');
+    }
+
+    function exportMarkdown() {
+      const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
+      let md = `# ${root.text}\n`;
+      if (root.saarNotes) md += `> ${root.saarNotes}\n`;
+      md += `\n`;
+      function walk(parentId, depth) {
+        state.nodes.filter(n => n.parentId === parentId).forEach(c => {
+          md += `${'  '.repeat(depth)}- **${c.text.replace(/\n/g, ' ')}**\n`;
+          if (c.saarNotes) md += `${'  '.repeat(depth + 1)}_Saar:_ ${c.saarNotes}\n`;
+          walk(c.id, depth + 1);
+        });
+      }
+      walk(root.id, 0);
+      downloadFile(md, `${getRootSlug()}.md`, 'text/markdown');
+      setSyncStatus('.MD EXPORTED');
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify({ nodes: state.nodes }, null, 2), `${getRootSlug()}.sutramandal.json`, 'application/json');
+      setSyncStatus('.JSON EXPORTED');
+    }
+
+    function importMindmapFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result;
+        pushHistory();
+        if (file.name.endsWith('.json')) {
+          const parsed = JSON.parse(content);
+          if (parsed.nodes) state.nodes = parsed.nodes.map(normalizeNode);
+        } else if (file.name.endsWith('.mm') || file.name.endsWith('.opml')) {
+          const parsedNodes = parseMMToNodes(content);
+          if (parsedNodes) state.nodes = parsedNodes;
+        }
+        state.selectedId = 'root';
+        state.driveFileId = null;
+        state.driveFileName = file.name.endsWith('.mm') ? file.name : `${getRootSlug()}.mm`;
+        saveState(false);
+        centerMap();
+        setSyncStatus(`IMPORTED: ${file.name}`);
+      };
+      reader.readAsText(file);
+    }
+
+    function generateAndDownloadPWAIcons() {
+      [192, 512].forEach(size => {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        const s = size / 512;
+        g.scale(s, s);
+
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(0, 0, 512, 512);
+
+        g.beginPath();
+        g.arc(256, 256, 196, 0, Math.PI * 2);
+        g.strokeStyle = '#DCE1EB';
+        g.lineWidth = 6;
+        g.stroke();
+
+        const pts = [[136,136],[256,136],[376,136],[136,256],[376,256],[136,376],[256,376],[376,376]];
+        g.strokeStyle = 'rgba(255, 85, 57, 0.65)';
+        g.lineWidth = 4;
+        pts.forEach(([px, py]) => {
+          g.beginPath();
+          g.moveTo(256, 256);
+          g.lineTo(px, py);
+          g.stroke();
+        });
+
+        g.fillStyle = '#002870';
+        pts.forEach(([px, py]) => {
+          g.beginPath();
+          g.arc(px, py, 20, 0, Math.PI * 2);
+          g.fill();
+        });
+
+        g.beginPath();
+        g.arc(256, 256, 30, 0, Math.PI * 2);
+        g.fillStyle = '#FF5539';
+        g.fill();
+
+        c.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `icon-${size}.png`;
+          a.click();
+        }, 'image/png');
+      });
+      setSyncStatus('PWA PNG ICONS DOWNLOADED');
+    }
+
+    function getRootSlug() {
+      const root = state.nodes.find(n => !n.parentId) || { text: 'sutramandal' };
+      return root.text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sutramandal';
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    loadInitialLocalState();
+    updateFileHeader();
+    updateFormatToolbarState();
+    syncSaarPanelWithSelection();
+    resizeCanvas();
+  </script>
+</body>
+</html>
