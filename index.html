@@ -1630,7 +1630,6 @@
         return;
       }
 
-      // Radial Balanced: distribute primary branches across Left & Right by subtree pixel height
       const sorted = topBranches.map((b, idx) => ({ node: b, idx, height: heightMemo.get(b.id) }));
       const rightBranches = [];
       const leftBranches = [];
@@ -2871,7 +2870,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     /**************************************************************
-     * 8. SUBTREE DRAG + 2-FINGER PAN vs PINCH HYSTERESIS ISOLATION
+     * 8. SUBTREE DRAG + STALE-POINTER CLEANUP + 2-FINGER PAN ISOLATION
      **************************************************************/
     function getDescendantNodes(rootNodeId) {
       const descendants = [];
@@ -2965,7 +2964,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     function findItemAt(wx, wy) {
-      const hitPad = 8 / state.scale;
+      const hitPad = 10 / state.scale;
       const visible = state.nodes.filter(isNodeVisible);
       for (let i = visible.length - 1; i >= 0; i--) {
         const n = visible[i];
@@ -2993,9 +2992,15 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
     container.addEventListener('pointerdown', (e) => {
       if (e.target !== canvas) return;
+
+      // Purge stale iPad Safari pointer IDs whenever a new primary touch/pen begins
+      if (e.isPrimary) {
+        activePointers.clear();
+        isMultiTouchGesture = false;
+        pinchUnlocked = false;
+      }
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      // Multi-touch gesture: lock into 2-finger pan until pinch distance changes > 18px
       if (activePointers.size >= 2) {
         isMultiTouchGesture = true;
         pinchUnlocked = false;
@@ -3014,7 +3019,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       }
 
       if (editingItem) closeEditor(true);
-      isMultiTouchGesture = false;
       downScreenX = e.clientX;
       downScreenY = e.clientY;
       const world = screenToWorld(e.clientX, e.clientY);
@@ -3049,7 +3053,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
         candidateItem = item;
         candidateType = type;
-        // Move entire subtree along with node (unless Alt/Option key is held to move single node)
         dragSubtreeNodes = (type === 'node' && !e.altKey) ? getDescendantNodes(item.id) : [];
         isDraggingItem = false;
         offsetWorldX = world.x - item.x;
@@ -3069,7 +3072,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
 
-      // Two-Finger Pan (locked) vs. Pinch-Zoom (> 18px hysteresis threshold)
       if (activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
@@ -3088,7 +3090,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
           state.panY = midY - (midY - state.panY) * (targetScale / state.scale) + (midY - downScreenY);
           state.scale = targetScale;
         } else {
-          // Pure 2-finger parallel pan without accidental zooming
           state.panX += (midX - downScreenX);
           state.panY += (midY - downScreenY);
         }
@@ -3119,7 +3120,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
           candidateItem.x = nextX;
           candidateItem.y = nextY;
 
-          // Move all child & descendant nodes together by the same delta
           dragSubtreeNodes.forEach(child => {
             child.x += deltaX;
             child.y += deltaY;
@@ -3138,7 +3138,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
     function handlePointerRelease(e) {
       activePointers.delete(e.pointerId);
-      if (activePointers.size === 0) {
+      if (e.isPrimary || activePointers.size === 0) {
+        activePointers.clear();
         if (!isMultiTouchGesture && candidateItem && !isDraggingItem) {
           state.selectedId = candidateItem.id;
           state.selectedType = candidateType;
