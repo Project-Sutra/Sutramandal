@@ -70,7 +70,7 @@ jobs:
       - name: Generate Custom Launcher Icons (Android)
         run: |
           mkdir -p assets
-          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
+          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
           npx @capacitor/assets generate --android --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
 
       - name: Sync Capacitor Android
@@ -137,7 +137,7 @@ jobs:
       - name: Generate Custom Launcher Icons (iOS / iPadOS)
         run: |
           mkdir -p assets
-          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
+          node -e 'const sharp=require("sharp");const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFFFFF"/><circle cx="50" cy="50" r="40" fill="none" stroke="#DCE1EB" stroke-width="2.2"/><g stroke="#FF5539" stroke-width="1.6" stroke-opacity="0.7"><line x1="50" y1="50" x2="24" y2="24"/><line x1="50" y1="50" x2="50" y2="24"/><line x1="50" y1="50" x2="76" y2="24"/><line x1="50" y1="50" x2="24" y2="50"/><line x1="50" y1="50" x2="76" y2="50"/><line x1="50" y1="50" x2="24" y2="76"/><line x1="50" y1="50" x2="50" y2="76"/><line x1="50" y1="50" x2="76" y2="76"/></g><circle cx="24" cy="24" r="4.5" fill="#002870"/><circle cx="50" cy="24" r="4.5" fill="#002870"/><circle cx="76" cy="24" r="4.5" fill="#002870"/><circle cx="24" cy="50" r="4.5" fill="#002870"/><circle cx="76" cy="50" r="4.5" fill="#002870"/><circle cx="24" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="76" r="4.5" fill="#002870"/><circle cx="76" cy="76" r="4.5" fill="#002870"/><circle cx="50" cy="50" r="7.5" fill="#FF5539"/></svg>`;sharp(Buffer.from(svg)).png().toFile("assets/logo.png");'
           npx @capacitor/assets generate --ios --iconBackgroundColor '#FFFFFF' --splashBackgroundColor '#FFFFFF'
 
       - name: Sync Capacitor iOS
@@ -165,12 +165,11 @@ jobs:
 
           mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
           echo "$APPLE_PROVISION_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/sutramandal.mobileprovision
-          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< $(security cms -D -i ~/Library/MobileDevice/Provisioning\ Profiles/sutramandal.mobileprovision))
           PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin <<< $(security cms -D -i ~/Library/MobileDevice/Provisioning\ Profiles/sutramandal.mobileprovision))
 
           cat <<EOF > $RUNNER_TEMP/ExportOptions.plist
           <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "[http://www.apple.com/DTDs/PropertyList-1.0.dtd](http://www.apple.com/DTDs/PropertyList-1.0.dtd)">
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
             <key>method</key>
