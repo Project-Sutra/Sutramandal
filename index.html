@@ -1097,7 +1097,6 @@
         <input type="file" id="docFileInput" accept=".md,.txt,.docx,.pdf,.html,.htm" style="display:none" onchange="handleDocFileSelected(event)" />
       </div>
 
-      <!-- Large PDF Page-Range & TOC Controls -->
       <div id="pdfControlsBox" class="folder-bar" style="display:none; margin-bottom:10px;">
         <div>
           <span class="field-label" style="margin:0;">PDF Page Range (<span id="pdfPageInfo">0 Pages</span>)</span>
@@ -1116,7 +1115,6 @@
         <input type="password" id="geminiApiKeyInput" class="text-input" placeholder="AIzaSy..." />
       </div>
 
-      <!-- Import Placement & Dense-Map Auto-Fold Options -->
       <div class="folder-bar" style="margin-bottom:10px;">
         <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-family:var(--font-telemetry); font-size:0.64rem;">
           <label style="cursor:pointer;"><input type="radio" name="importTargetMode" value="replace" checked /> Replace Current Map (Clean Canvas)</label>
@@ -1282,7 +1280,7 @@
     function syncToolbarClearance() {
       const tb = document.getElementById('topToolbar');
       if (!tb) return;
-      const clearance = tb.offsetHeight + 18;
+      const clearance = tb.offsetTop + tb.offsetHeight + 10;
       document.documentElement.style.setProperty('--toolbar-bottom', `${clearance}px`);
     }
     window.addEventListener('load', syncToolbarClearance);
@@ -2873,8 +2871,23 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     /**************************************************************
-     * 8. MULTI-TOUCH PINCH & PAN ISOLATION + CANVAS INTERACTION
+     * 8. SUBTREE DRAG + 2-FINGER PAN vs PINCH HYSTERESIS ISOLATION
      **************************************************************/
+    function getDescendantNodes(rootNodeId) {
+      const descendants = [];
+      const queue = [rootNodeId];
+      while (queue.length) {
+        const parentId = queue.shift();
+        state.nodes.forEach(n => {
+          if (n.parentId === parentId) {
+            descendants.push(n);
+            queue.push(n.id);
+          }
+        });
+      }
+      return descendants;
+    }
+
     function isDescendantOf(candidateId, ancestorId) {
       let curr = state.nodes.find(n => n.id === candidateId);
       while (curr && curr.parentId) {
@@ -2934,11 +2947,13 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     const activePointers = new Map();
     let initialPinchDist = 0;
     let initialPinchScale = 1;
+    let pinchUnlocked = false;
     let isMultiTouchGesture = false;
 
     let isPanning = false;
     let candidateItem = null;
     let candidateType = 'node';
+    let dragSubtreeNodes = [];
     let isDraggingItem = false;
     let downScreenX = 0, downScreenY = 0;
     let offsetWorldX = 0, offsetWorldY = 0;
@@ -2980,9 +2995,12 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       if (e.target !== canvas) return;
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+      // Multi-touch gesture: lock into 2-finger pan until pinch distance changes > 18px
       if (activePointers.size >= 2) {
         isMultiTouchGesture = true;
+        pinchUnlocked = false;
         candidateItem = null;
+        dragSubtreeNodes = [];
         isDraggingItem = false;
         isPanning = false;
         lastTapTime = 0;
@@ -3031,6 +3049,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
         candidateItem = item;
         candidateType = type;
+        // Move entire subtree along with node (unless Alt/Option key is held to move single node)
+        dragSubtreeNodes = (type === 'node' && !e.altKey) ? getDescendantNodes(item.id) : [];
         isDraggingItem = false;
         offsetWorldX = world.x - item.x;
         offsetWorldY = world.y - item.y;
@@ -3049,16 +3069,30 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
 
+      // Two-Finger Pan (locked) vs. Pinch-Zoom (> 18px hysteresis threshold)
       if (activePointers.size >= 2) {
         const pts = Array.from(activePointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
         const midX = (pts[0].x + pts[1].x) / 2;
         const midY = (pts[0].y + pts[1].y) / 2;
 
-        const targetScale = Math.min(Math.max(initialPinchScale * (dist / initialPinchDist), 0.25), 3.0);
-        state.panX = midX - (midX - state.panX) * (targetScale / state.scale) + (midX - downScreenX);
-        state.panY = midY - (midY - state.panY) * (targetScale / state.scale) + (midY - downScreenY);
-        state.scale = targetScale;
+        if (!pinchUnlocked && Math.abs(dist - initialPinchDist) > 18) {
+          pinchUnlocked = true;
+          initialPinchDist = dist;
+          initialPinchScale = state.scale;
+        }
+
+        if (pinchUnlocked) {
+          const targetScale = Math.min(Math.max(initialPinchScale * (dist / initialPinchDist), 0.25), 3.0);
+          state.panX = midX - (midX - state.panX) * (targetScale / state.scale) + (midX - downScreenX);
+          state.panY = midY - (midY - state.panY) * (targetScale / state.scale) + (midY - downScreenY);
+          state.scale = targetScale;
+        } else {
+          // Pure 2-finger parallel pan without accidental zooming
+          state.panX += (midX - downScreenX);
+          state.panY += (midY - downScreenY);
+        }
+
         downScreenX = midX;
         downScreenY = midY;
         render();
@@ -3077,8 +3111,20 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         }
         if (isDraggingItem) {
           const world = screenToWorld(e.clientX, e.clientY);
-          candidateItem.x = world.x - offsetWorldX;
-          candidateItem.y = world.y - offsetWorldY;
+          const nextX = world.x - offsetWorldX;
+          const nextY = world.y - offsetWorldY;
+          const deltaX = nextX - candidateItem.x;
+          const deltaY = nextY - candidateItem.y;
+
+          candidateItem.x = nextX;
+          candidateItem.y = nextY;
+
+          // Move all child & descendant nodes together by the same delta
+          dragSubtreeNodes.forEach(child => {
+            child.x += deltaX;
+            child.y += deltaY;
+          });
+
           render();
         }
       } else if (isPanning) {
@@ -3101,7 +3147,9 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         }
         if (isDraggingItem) saveState(false);
         isMultiTouchGesture = false;
+        pinchUnlocked = false;
         candidateItem = null;
+        dragSubtreeNodes = [];
         isDraggingItem = false;
         isPanning = false;
         container.classList.remove('dragging');
