@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -39,8 +39,13 @@
       --brand-teal: #00B290;
       --brand-amber: #FFB600;
 
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
       --toolbar-bottom: 76px;
       --node-padding: 9.6px;
+
       --font-header: 'Roboto', sans-serif;
       --font-body: 'Roboto', sans-serif;
       --font-narrative: 'EB Garamond', Georgia, serif;
@@ -67,9 +72,9 @@
 
     .topbar {
       position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
+      top: calc(10px + var(--safe-top));
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
       min-height: 52px;
       background: var(--canvas-bg);
       border: 1px solid var(--stone-border);
@@ -135,15 +140,10 @@
       align-items: center;
       gap: 5px;
       box-shadow: 0 2px 6px rgba(0, 178, 144, 0.25);
-      transition: transform 0.1s ease, filter 0.12s ease;
     }
 
     .btn-save-explicit:hover {
       filter: brightness(0.93);
-    }
-
-    .btn-save-explicit:active {
-      transform: scale(0.97);
     }
 
     .toolbar-actions {
@@ -187,10 +187,6 @@
       color: #FFFFFF;
       border-color: var(--brand-coral);
       font-weight: 700;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(0.92);
     }
 
     .btn-ink {
@@ -247,13 +243,7 @@
       height: 14px;
       border-radius: 3px;
       cursor: pointer;
-      border: 1.5px solid rgba(0,0,0,0.2);
-      transition: transform 0.12s ease;
-    }
-
-    .swatch:hover {
-      transform: scale(1.2);
-      border-color: var(--graphite-ink);
+      border: 1.5px solid rgba(0, 0, 0, 0.2);
     }
 
     .palette-select {
@@ -287,10 +277,6 @@
       padding: 4px 6px;
       border-radius: 2px;
       cursor: pointer;
-    }
-
-    .fmt-btn:hover {
-      background: rgba(128, 128, 128, 0.15);
     }
 
     .fmt-btn.active {
@@ -335,11 +321,6 @@
       align-items: center;
     }
 
-    .dropdown-item span.ext {
-      color: var(--muted-ash);
-      font-size: 0.62rem;
-    }
-
     .dropdown-item:hover {
       background: var(--surface-bg);
       color: var(--brand-coral);
@@ -355,7 +336,7 @@
     #map-title-box {
       position: fixed;
       top: var(--toolbar-bottom);
-      left: 14px;
+      left: calc(14px + var(--safe-left));
       z-index: 110;
       background: var(--surface-bg);
       border: 1.5px solid var(--stone-border);
@@ -404,11 +385,6 @@
       -webkit-user-select: text;
     }
 
-    #map-title-input:focus, #map-subtitle-input:focus {
-      border-bottom: 1px dashed var(--brand-coral);
-    }
-
-    /* Reparenting Banner */
     #reparent-banner {
       position: fixed;
       top: var(--toolbar-bottom);
@@ -497,11 +473,6 @@
       min-height: 28px;
     }
 
-    .ctx-btn-close:hover {
-      background: rgba(255, 255, 255, 0.32);
-      border-color: transparent;
-    }
-
     #node-editor-wrapper {
       position: fixed;
       display: none;
@@ -550,8 +521,8 @@
     #note-panel {
       position: fixed;
       top: var(--toolbar-bottom);
-      right: 12px;
-      bottom: 54px;
+      right: calc(12px + var(--safe-right));
+      bottom: calc(54px + var(--safe-bottom));
       width: 340px;
       max-width: calc(100vw - 24px);
       background: var(--canvas-bg);
@@ -581,7 +552,6 @@
       font-family: var(--font-header);
       font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 0.02em;
     }
 
     .note-sub {
@@ -628,15 +598,11 @@
       -webkit-user-select: text;
     }
 
-    #node-notes-input:focus {
-      border-color: var(--brand-teal);
-    }
-
     .bottom-bar {
       position: fixed;
-      bottom: 10px;
-      left: 10px;
-      right: 10px;
+      bottom: calc(10px + var(--safe-bottom));
+      left: calc(10px + var(--safe-left));
+      right: calc(10px + var(--safe-right));
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -681,7 +647,7 @@
       border: 1.5px solid var(--graphite-ink);
       border-radius: 6px;
       width: 100%;
-      max-width: 640px;
+      max-width: 660px;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       max-height: 92vh;
@@ -690,18 +656,18 @@
       overflow-y: auto;
     }
 
-    /* Document-to-Mindmap Modal */
     .mode-tabs {
       display: flex;
       gap: 6px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--stone-border);
       padding-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .mode-tab {
       font-family: var(--font-telemetry);
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       text-transform: uppercase;
       padding: 6px 10px;
       border-radius: 3px;
@@ -720,7 +686,7 @@
 
     #docSourceTextarea {
       width: 100%;
-      min-height: 150px;
+      min-height: 140px;
       padding: 10px;
       font-family: var(--font-body);
       font-size: 0.9rem;
@@ -734,7 +700,6 @@
       -webkit-user-select: text;
     }
 
-    /* Apple Pencil / Freehand Sketch Pad Modal */
     .sketch-modal {
       background: var(--canvas-bg);
       border: 1.5px solid var(--graphite-ink);
@@ -782,7 +747,7 @@
 
     .modal-title {
       font-family: var(--font-header);
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--graphite-ink);
     }
@@ -833,11 +798,6 @@
       -webkit-user-select: text;
     }
 
-    .text-input:focus {
-      outline: none;
-      border-color: var(--brand-coral);
-    }
-
     .save-actions {
       display: flex;
       gap: 8px;
@@ -851,7 +811,7 @@
       gap: 12px;
       overflow: hidden;
       flex: 1;
-      min-height: 210px;
+      min-height: 200px;
     }
 
     .browser-col {
@@ -891,10 +851,6 @@
       gap: 6px;
     }
 
-    .file-row:hover {
-      background: rgba(128, 128, 128, 0.08);
-    }
-
     .file-meta {
       font-family: var(--font-telemetry);
       font-size: 0.6rem;
@@ -917,7 +873,6 @@
   <!-- Top Navigation & Command Bar -->
   <header class="topbar" id="topToolbar">
     <div class="brand-cluster">
-      <!-- Nine-Dot Geometric Emblem SVG -->
       <svg class="yantra-logo" viewBox="0 0 100 100">
         <circle cx="50" cy="50" r="44" fill="none" stroke="#DCE1EB" stroke-width="2.5"/>
         <g stroke="#FF5539" stroke-width="1.8" stroke-opacity="0.65">
@@ -943,11 +898,25 @@
     <div class="toolbar-actions">
       <button id="installBtn" class="btn">⬇ Install App</button>
 
-      <!-- Map Lifecycle & Document-to-Mindmap Converter -->
+      <!-- Map Lifecycle: New, Open, Close/Switch, Import Doc, Drive Vault -->
       <button class="btn" onclick="createNewMap()" title="Start a New Mindmap">New</button>
       <button class="btn" onclick="document.getElementById('fileInput').click()" title="Open Local .mm / .opml / .json File">Open</button>
+      <button class="btn" onclick="openCloseMapModal()" title="Gracefully Close Current Map or Switch to Another Map">Close / Switch</button>
       <button class="btn btn-doc" onclick="openDocImportModal()" title="Convert Markdown, DOCX, PDF, or Text into a Structured Mindmap">📄 Import Doc</button>
       <button id="driveBtn" class="btn btn-ink" onclick="openDriveDialog()">Drive Vault (.mm)</button>
+
+      <div class="divider-v"></div>
+
+      <!-- Layout Engine Switcher: Manual Freeform + Zero-Overlap Auto-Layouts -->
+      <div class="format-group" title="Layout Mode & Auto-Reorganize">
+        <select id="layoutModeSelect" class="palette-select" onchange="onLayoutModeChange(this.value)" title="Choose Manual or Auto-Layout Geometry">
+          <option value="manual">✋ Manual Layout</option>
+          <option value="radial">⚡ Auto: Radial</option>
+          <option value="right-tree">⚡ Auto: Right Tree</option>
+          <option value="top-down">⚡ Auto: Top-Down</option>
+        </select>
+        <button class="fmt-btn" onclick="runTidyLayoutNow()" title="Reorganize & Fit Map Now">Tidy</button>
+      </div>
 
       <div class="divider-v"></div>
 
@@ -973,16 +942,12 @@
         <button class="fmt-btn" id="fmtWrap" onclick="toggleFontFormat('wrap')" title="Toggle Multi-Word Wrap & Fit">↵Wrap</button>
       </div>
 
-      <!-- Horizontal Alignment: Left, Center, Right, Justify -->
-      <div class="format-group" title="Horizontal Text Alignment">
+      <!-- Horizontal & Vertical Alignment -->
+      <div class="format-group" title="Horizontal & Vertical Alignment">
         <button class="fmt-btn" id="alignLeft" onclick="setTextAlign('left')" title="Align Left">⇤</button>
         <button class="fmt-btn" id="alignCenter" onclick="setTextAlign('center')" title="Align Center">⇔</button>
         <button class="fmt-btn" id="alignRight" onclick="setTextAlign('right')" title="Align Right">⇥</button>
         <button class="fmt-btn" id="alignJustify" onclick="setTextAlign('justify')" title="Justify Text">≡</button>
-      </div>
-
-      <!-- Vertical Alignment: Top, Middle, Bottom -->
-      <div class="format-group" title="Vertical Text Alignment">
         <button class="fmt-btn" id="valignTop" onclick="setVerticalAlign('top')" title="Vertical Align Top">⤒</button>
         <button class="fmt-btn" id="valignMiddle" onclick="setVerticalAlign('middle')" title="Vertical Align Middle">↕</button>
         <button class="fmt-btn" id="valignBottom" onclick="setVerticalAlign('bottom')" title="Vertical Align Bottom">⤓</button>
@@ -1054,7 +1019,7 @@
     <button class="ctx-btn ctx-btn-close" onpointerdown="cancelReparentMode()">Cancel [Esc]</button>
   </div>
 
-  <!-- Floating Contextual Quick-Action Pill Above Selected Node, Sticky, or Sketch -->
+  <!-- Floating Contextual Quick-Action Pill -->
   <div id="node-context-bar" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
     <button class="ctx-btn" onclick="editSelectedItem(event)" title="Edit Text or Sketch">✎ Edit</button>
     <button class="ctx-btn" id="ctxAddChild" onclick="addChildNode(event)" title="Add Child">+ Child</button>
@@ -1078,7 +1043,35 @@
     </div>
   </div>
 
-  <!-- Document-to-Mindmap Converter Modal (Option A: Offline Structural + Option B: Optional Gemini AI) -->
+  <!-- Graceful Close Map & Switcher Hub Modal -->
+  <div class="modal-backdrop" id="closeMapModalBackdrop">
+    <div class="drive-modal" onpointerdown="event.stopPropagation()">
+      <div class="modal-header">
+        <span class="modal-title">Close or Switch Mindmap</span>
+        <button class="btn" onpointerdown="closeCloseMapModal()">Cancel ✕</button>
+      </div>
+      <div class="folder-bar">
+        <div>
+          <span class="field-label" style="margin:0;">Currently Active Map</span>
+          <span class="breadcrumb-path" id="closeModalActiveName">Untitled Mindmap</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-save-explicit" onclick="saveLocalMMExplicit()">💾 Save .mm First</button>
+          <button class="btn btn-primary" onclick="confirmCloseAndStartBlank()">Close &amp; Start Blank Map</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Or Switch to Another Recent / Archived Map on This Device</label>
+        <div class="browser-col">
+          <div class="file-list" id="recentMapsList" style="max-height:240px;">
+            <div class="file-row"><span class="file-meta">No archived maps yet.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document-to-Mindmap Converter Modal (Large-PDF TOC + Chunked Range + Replace/Attach + Auto-Fold) -->
   <div class="modal-backdrop" id="docImportModalBackdrop">
     <div class="drive-modal" onpointerdown="event.stopPropagation()">
       <div class="modal-header">
@@ -1088,7 +1081,7 @@
 
       <div class="mode-tabs">
         <button class="mode-tab active" id="tabDocOffline" onclick="setDocImportMode('offline')">
-          ⚡ Option A: Offline Structural Parser (MD / DOCX / PDF / TXT)
+          ⚡ Option A: Offline Structural / PDF TOC Parser
         </button>
         <button class="mode-tab" id="tabDocGemini" onclick="setDocImportMode('gemini')">
           ✨ Option B: Smart Gemini AI Synthesis (Optional Key)
@@ -1097,26 +1090,50 @@
 
       <div class="folder-bar" style="margin-bottom:10px;">
         <div>
-          <span class="field-label" style="margin:0;">1. Upload Document File (.md, .txt, .docx, .pdf, .html)</span>
-          <span class="file-meta" id="docLoadedFilename">Or paste raw text / outline directly below</span>
+          <span class="field-label" style="margin:0;">1. Upload File (.md, .txt, .docx, .pdf, .html)</span>
+          <span class="file-meta" id="docLoadedFilename">Supports 290+ page PDFs via native Bookmark/TOC extraction</span>
         </div>
         <button class="btn btn-ink" onclick="document.getElementById('docFileInput').click()">Choose File...</button>
         <input type="file" id="docFileInput" accept=".md,.txt,.docx,.pdf,.html,.htm" style="display:none" onchange="handleDocFileSelected(event)" />
       </div>
 
+      <!-- Large PDF Page-Range & TOC Controls -->
+      <div id="pdfControlsBox" class="folder-bar" style="display:none; margin-bottom:10px;">
+        <div>
+          <span class="field-label" style="margin:0;">PDF Page Range (<span id="pdfPageInfo">0 Pages</span>)</span>
+          <span class="file-meta">Extract specific pages if PDF lacks bookmarks</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="number" id="pdfStartPage" class="text-input" style="width:68px; padding:4px 6px;" min="1" value="1" />
+          <span class="file-meta">to</span>
+          <input type="number" id="pdfEndPage" class="text-input" style="width:68px; padding:4px 6px;" min="1" value="25" />
+          <button class="btn" onclick="extractPdfRangeText()">Extract Range</button>
+        </div>
+      </div>
+
       <div id="geminiConfigBox" class="field-group" style="display:none; background:var(--surface-bg); padding:10px; border:1px solid var(--stone-border); border-radius:4px;">
         <label class="field-label">Gemini API Key (Stored Locally in Your Browser Only)</label>
         <input type="password" id="geminiApiKeyInput" class="text-input" placeholder="AIzaSy..." />
-        <span class="file-meta" style="margin-top:4px;">Synthesizes unstructured reports, meeting transcripts, or long PDFs into clean hierarchy + node notes.</span>
+      </div>
+
+      <!-- Import Placement & Dense-Map Auto-Fold Options -->
+      <div class="folder-bar" style="margin-bottom:10px;">
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-family:var(--font-telemetry); font-size:0.64rem;">
+          <label style="cursor:pointer;"><input type="radio" name="importTargetMode" value="replace" checked /> Replace Current Map (Clean Canvas)</label>
+          <label style="cursor:pointer;"><input type="radio" name="importTargetMode" value="attach" /> Attach Under Selected Node</label>
+        </div>
+        <label style="cursor:pointer; font-family:var(--font-telemetry); font-size:0.64rem;">
+          <input type="checkbox" id="chkAutoFoldDense" checked /> Auto-Fold Depth 3+ (&gt;25 nodes)
+        </label>
       </div>
 
       <div class="field-group">
-        <label class="field-label">2. Document Content Preview / Paste Text</label>
-        <textarea id="docSourceTextarea" placeholder="# Project Architecture&#10;## Compute Layer&#10;- 265kW DLC Server Racks&#10;Detailed thermal specs go automatically into the node's Note drawer...&#10;## Storage &amp; Network&#10;- Non-blocking InfiniBand fabric"></textarea>
+        <label class="field-label">2. Document Structure Preview / Paste Outline</label>
+        <textarea id="docSourceTextarea" placeholder="# Project Architecture&#10;## Compute Layer&#10;- 265kW DLC Server Racks&#10;Detailed thermal specs attach automatically into the node's Note drawer..."></textarea>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span class="file-meta" id="docConvertStatus">Headings &amp; bullets → Nodes • Paragraphs → Node Notes</span>
+        <span class="file-meta" id="docConvertStatus">Zero-overlap auto-layout applied automatically on import</span>
         <div style="display:flex; gap:8px;">
           <button class="btn" onclick="closeDocImportModal()">Cancel</button>
           <button class="btn btn-primary" id="btnRunDocConvert" onclick="runDocumentToMindmap()">Generate Mindmap</button>
@@ -1206,12 +1223,8 @@
       </div>
 
       <div class="save-actions">
-        <button class="btn btn-ink" onclick="saveToDrive(true)">
-          💾 Save as New .mm File
-        </button>
-        <button class="btn btn-primary" id="btnOverwriteDrive" style="display:none;" onclick="saveToDrive(false)">
-          ↻ Overwrite Active .mm File
-        </button>
+        <button class="btn btn-ink" onclick="saveToDrive(true)">💾 Save as New .mm File</button>
+        <button class="btn btn-primary" id="btnOverwriteDrive" style="display:none;" onclick="saveToDrive(false)">↻ Overwrite Active .mm File</button>
       </div>
 
       <div class="browser-grid">
@@ -1241,7 +1254,7 @@
   <!-- Bottom Telemetry, Privacy Link & Zoom Bar -->
   <footer class="bottom-bar">
     <div class="control-pill">
-      <span id="telemetry-status">NODES: 4 | STICKIES: 0 | SKETCHES: 0 | NAVY &amp; CORAL</span>
+      <span id="telemetry-status">NODES: 4 | STICKIES: 0 | SKETCHES: 0 | MANUAL</span>
       <span>•</span>
       <span id="sync-status">READY (.MM NATIVE)</span>
       <span>•</span>
@@ -1251,7 +1264,7 @@
       <button class="btn" style="padding:3px 8px;" onclick="zoomBy(1.15)">+</button>
       <span id="zoom-readout">100%</span>
       <button class="btn" style="padding:3px 8px;" onclick="zoomBy(0.85)">−</button>
-      <button class="btn" style="padding:3px 8px;" onclick="centerMap()">Center</button>
+      <button class="btn" style="padding:3px 8px;" onclick="fitMapToViewport()">Fit Map</button>
     </div>
   </footer>
 
@@ -1316,6 +1329,7 @@
      **************************************************************/
     const STORAGE_KEY_MM = 'sutramandal_native_mm_v4';
     const STORAGE_KEY_META = 'sutramandal_meta_v4';
+    const STORAGE_KEY_RECENTS = 'sutramandal_recent_maps_v1';
     const LEGACY_STORAGE_KEYS = ['sutramandal_native_mm_v3', 'sutramandal_native_mm_v2'];
 
     const canvas = document.getElementById('mindmap-canvas');
@@ -1327,108 +1341,39 @@
 
     const PALETTES = {
       brand: {
-        name: 'NAVY & CORAL',
-        canvasBg: '#FFFFFF',
-        surfaceBg: '#F7F8FA',
-        nodeFill: '#F7F8FA',
-        rootFill: '#002870',
-        ink: '#002870',
-        ash: '#5A657D',
-        border: '#DCE1EB',
-        navy: '#002870',
-        coral: '#FF5539',
-        cobalt: '#1C38F5',
-        teal: '#00B290',
-        amber: '#FFB600',
+        name: 'NAVY & CORAL', canvasBg: '#FFFFFF', surfaceBg: '#F7F8FA', nodeFill: '#F7F8FA', rootFill: '#002870',
+        ink: '#002870', ash: '#5A657D', border: '#DCE1EB', navy: '#002870', coral: '#FF5539', cobalt: '#1C38F5', teal: '#00B290', amber: '#FFB600',
         swatches: ['#002870', '#FF5539', '#1C38F5', '#00B290', '#FFB600']
       },
       warm: {
-        name: 'WARM PAPER',
-        canvasBg: '#F7F5F0',
-        surfaceBg: '#EFECE6',
-        nodeFill: '#EFECE6',
-        rootFill: '#1C1B18',
-        ink: '#1C1B18',
-        ash: '#6E6A63',
-        border: '#DCD7CD',
-        navy: '#1C1B18',
-        coral: '#C84B31',
-        cobalt: '#3B4E6B',
-        teal: '#4A6B5D',
-        amber: '#D9822B',
+        name: 'WARM PAPER', canvasBg: '#F7F5F0', surfaceBg: '#EFECE6', nodeFill: '#EFECE6', rootFill: '#1C1B18',
+        ink: '#1C1B18', ash: '#6E6A63', border: '#DCD7CD', navy: '#1C1B18', coral: '#C84B31', cobalt: '#3B4E6B', teal: '#4A6B5D', amber: '#D9822B',
         swatches: ['#C84B31', '#D9822B', '#C59B27', '#4A6B5D', '#3B4E6B']
       },
       cobalt: {
-        name: 'SLATE & COBALT',
-        canvasBg: '#F8FAFC',
-        surfaceBg: '#EFF4FA',
-        nodeFill: '#FFFFFF',
-        rootFill: '#0F172A',
-        ink: '#0F172A',
-        ash: '#475569',
-        border: '#CBD5E1',
-        navy: '#0F172A',
-        coral: '#2563EB',
-        cobalt: '#4F46E5',
-        teal: '#0D9488',
-        amber: '#EA580C',
+        name: 'SLATE & COBALT', canvasBg: '#F8FAFC', surfaceBg: '#EFF4FA', nodeFill: '#FFFFFF', rootFill: '#0F172A',
+        ink: '#0F172A', ash: '#475569', border: '#CBD5E1', navy: '#0F172A', coral: '#2563EB', cobalt: '#4F46E5', teal: '#0D9488', amber: '#EA580C',
         swatches: ['#0F172A', '#2563EB', '#4F46E5', '#0D9488', '#EA580C']
       },
       midnight: {
-        name: 'MIDNIGHT DARK',
-        canvasBg: '#0B1120',
-        surfaceBg: '#162033',
-        nodeFill: '#1E293B',
-        rootFill: '#38BDF8',
-        ink: '#F1F5F9',
-        ash: '#94A3B8',
-        border: '#334155',
-        navy: '#1E293B',
-        coral: '#F97316',
-        cobalt: '#38BDF8',
-        teal: '#34D399',
-        amber: '#FBBF24',
+        name: 'MIDNIGHT DARK', canvasBg: '#0B1120', surfaceBg: '#162033', nodeFill: '#1E293B', rootFill: '#38BDF8',
+        ink: '#F1F5F9', ash: '#94A3B8', border: '#334155', navy: '#1E293B', coral: '#F97316', cobalt: '#38BDF8', teal: '#34D399', amber: '#FBBF24',
         swatches: ['#38BDF8', '#F97316', '#A855F7', '#34D399', '#FBBF24']
       },
       botanical: {
-        name: 'BOTANICAL SAGE',
-        canvasBg: '#F4F7F4',
-        surfaceBg: '#E7EFE8',
-        nodeFill: '#FFFFFF',
-        rootFill: '#1E3A2F',
-        ink: '#1E3A2F',
-        ash: '#526B5E',
-        border: '#C9D8CC',
-        navy: '#1E3A2F',
-        coral: '#C2593F',
-        cobalt: '#2B5B6C',
-        teal: '#3B7A57',
-        amber: '#D97706',
+        name: 'BOTANICAL SAGE', canvasBg: '#F4F7F4', surfaceBg: '#E7EFE8', nodeFill: '#FFFFFF', rootFill: '#1E3A2F',
+        ink: '#1E3A2F', ash: '#526B5E', border: '#C9D8CC', navy: '#1E3A2F', coral: '#C2593F', cobalt: '#2B5B6C', teal: '#3B7A57', amber: '#D97706',
         swatches: ['#1E3A2F', '#3B7A57', '#D97706', '#C2593F', '#2B5B6C']
       },
       monochrome: {
-        name: 'MONOCHROME',
-        canvasBg: '#FFFFFF',
-        surfaceBg: '#F4F4F5',
-        nodeFill: '#FAFAFA',
-        rootFill: '#111827',
-        ink: '#111827',
-        ash: '#52525B',
-        border: '#D4D4D8',
-        navy: '#111827',
-        coral: '#3F3F46',
-        cobalt: '#52525B',
-        teal: '#71717A',
-        amber: '#A1A1AA',
+        name: 'MONOCHROME', canvasBg: '#FFFFFF', surfaceBg: '#F4F4F5', nodeFill: '#FAFAFA', rootFill: '#111827',
+        ink: '#111827', ash: '#52525B', border: '#D4D4D8', navy: '#111827', coral: '#3F3F46', cobalt: '#52525B', teal: '#71717A', amber: '#A1A1AA',
         swatches: ['#111827', '#3F3F46', '#52525B', '#71717A', '#A1A1AA']
       }
     };
 
     let activePaletteKey = 'brand';
-
-    function currentPalette() {
-      return PALETTES[activePaletteKey] || PALETTES.brand;
-    }
+    function currentPalette() { return PALETTES[activePaletteKey] || PALETTES.brand; }
 
     function normalizeNode(n, idx = 0) {
       const pal = currentPalette();
@@ -1448,7 +1393,6 @@
         verticalAlign: n.verticalAlign || 'middle',
         wrap: n.wrap !== undefined ? Boolean(n.wrap) : true,
         maxWidth: Number(n.maxWidth) || 220,
-        customHeight: Number(n.customHeight) || 0,
         notes: n.notes || '',
         collapsed: Boolean(n.collapsed ?? false)
       };
@@ -1493,8 +1437,10 @@
     ];
 
     let state = {
+      mapId: 'map_' + Date.now(),
       mapTitle: 'Untitled Mindmap',
       mapSubtitle: 'Spatial Overview & Key Relationships',
+      layoutMode: 'manual',
       nodes: DEFAULT_NODES(),
       stickies: [],
       sketches: [],
@@ -1516,6 +1462,7 @@
       return JSON.stringify({
         mapTitle: state.mapTitle,
         mapSubtitle: state.mapSubtitle,
+        layoutMode: state.layoutMode,
         nodes: state.nodes,
         stickies: state.stickies,
         sketches: state.sketches
@@ -1534,6 +1481,7 @@
       const prev = JSON.parse(historyStack.pop());
       state.mapTitle = prev.mapTitle || 'Untitled Mindmap';
       state.mapSubtitle = prev.mapSubtitle || '';
+      state.layoutMode = prev.layoutMode || 'manual';
       state.nodes = (prev.nodes || []).map(normalizeNode);
       state.stickies = (prev.stickies || []).map(normalizeSticky);
       state.sketches = (prev.sketches || []).map(normalizeSketch);
@@ -1548,6 +1496,7 @@
       const next = JSON.parse(redoStack.pop());
       state.mapTitle = next.mapTitle || 'Untitled Mindmap';
       state.mapSubtitle = next.mapSubtitle || '';
+      state.layoutMode = next.layoutMode || 'manual';
       state.nodes = (next.nodes || []).map(normalizeNode);
       state.stickies = (next.stickies || []).map(normalizeSticky);
       state.sketches = (next.sketches || []).map(normalizeSketch);
@@ -1557,24 +1506,210 @@
     }
 
     /**************************************************************
-     * 3. NATIVE .MM (FREEMIND XML) SERIALIZER & PARSER
+     * 3. ZERO-OVERLAP AUTO-LAYOUT ENGINE + MANUAL MODE
+     **************************************************************/
+    function onLayoutModeChange(newMode) {
+      state.layoutMode = newMode;
+      if (newMode !== 'manual') {
+        pushHistory();
+        applyAutoLayout(newMode);
+        fitMapToViewport();
+      }
+      saveState(false);
+      render();
+    }
+
+    function runTidyLayoutNow() {
+      const targetMode = state.layoutMode === 'manual' ? 'radial' : state.layoutMode;
+      pushHistory();
+      applyAutoLayout(targetMode);
+      fitMapToViewport();
+      saveState(false);
+      setSyncStatus(`TIDY LAYOUT (${targetMode.toUpperCase()})`);
+    }
+
+    function applyAutoLayout(mode = 'radial') {
+      const root = state.nodes.find(n => !n.parentId) || state.nodes[0];
+      if (!root) return;
+      root.x = 0;
+      root.y = 0;
+
+      const V_GAP = 22;
+      const H_GAP = 64;
+
+      function getVisibleChildren(nodeId) {
+        const node = state.nodes.find(n => n.id === nodeId);
+        if (!node || node.collapsed) return [];
+        return state.nodes.filter(n => n.parentId === nodeId);
+      }
+
+      if (mode === 'top-down') {
+        const widthMemo = new Map();
+        function measureSubtreeWidth(nodeId) {
+          const node = state.nodes.find(n => n.id === nodeId);
+          const own = measureItem(ctx, node, 'node');
+          const kids = getVisibleChildren(nodeId);
+          if (!kids.length) {
+            widthMemo.set(nodeId, own.w);
+            return own.w;
+          }
+          const kidsW = kids.reduce((sum, c) => sum + measureSubtreeWidth(c.id), 0) + (kids.length - 1) * 24;
+          const total = Math.max(own.w, kidsW);
+          widthMemo.set(nodeId, total);
+          return total;
+        }
+
+        function layoutTopDown(nodeId, centerX, topY) {
+          const node = state.nodes.find(n => n.id === nodeId);
+          const own = measureItem(ctx, node, 'node');
+          node.x = centerX;
+          node.y = topY + own.h / 2;
+
+          const kids = getVisibleChildren(nodeId);
+          if (!kids.length) return;
+          const totalKidsW = kids.reduce((s, c) => s + widthMemo.get(c.id), 0) + (kids.length - 1) * 24;
+          let cursorX = centerX - totalKidsW / 2;
+          const nextY = topY + own.h + 62;
+          kids.forEach(c => {
+            const cw = widthMemo.get(c.id);
+            layoutTopDown(c.id, cursorX + cw / 2, nextY);
+            cursorX += cw + 24;
+          });
+        }
+
+        measureSubtreeWidth(root.id);
+        layoutTopDown(root.id, 0, -40);
+        return;
+      }
+
+      const heightMemo = new Map();
+      function measureSubtreeHeight(nodeId) {
+        const node = state.nodes.find(n => n.id === nodeId);
+        const own = measureItem(ctx, node, 'node');
+        const kids = getVisibleChildren(nodeId);
+        if (!kids.length) {
+          heightMemo.set(nodeId, own.h);
+          return own.h;
+        }
+        const kidsH = kids.reduce((sum, c) => sum + measureSubtreeHeight(c.id), 0) + (kids.length - 1) * V_GAP;
+        const total = Math.max(own.h, kidsH);
+        heightMemo.set(nodeId, total);
+        return total;
+      }
+
+      function layoutHorizontalBranch(nodeId, anchorX, centerY, dir) {
+        const node = state.nodes.find(n => n.id === nodeId);
+        const own = measureItem(ctx, node, 'node');
+        node.x = anchorX + dir * (H_GAP + own.w / 2);
+        node.y = centerY;
+
+        const kids = getVisibleChildren(nodeId);
+        if (!kids.length) return;
+        const totalKidsH = kids.reduce((s, c) => s + heightMemo.get(c.id), 0) + (kids.length - 1) * V_GAP;
+        let cursorY = centerY - totalKidsH / 2;
+        const nextAnchorX = node.x + dir * (own.w / 2);
+
+        kids.forEach(c => {
+          const ch = heightMemo.get(c.id);
+          layoutHorizontalBranch(c.id, nextAnchorX, cursorY + ch / 2, dir);
+          cursorY += ch + V_GAP;
+        });
+      }
+
+      const topBranches = getVisibleChildren(root.id);
+      if (!topBranches.length) return;
+      topBranches.forEach(b => measureSubtreeHeight(b.id));
+      const rootOwn = measureItem(ctx, root, 'node');
+
+      if (mode === 'right-tree') {
+        const totalH = topBranches.reduce((s, b) => s + heightMemo.get(b.id), 0) + (topBranches.length - 1) * (V_GAP + 8);
+        let cursorY = -totalH / 2;
+        topBranches.forEach(b => {
+          const bh = heightMemo.get(b.id);
+          layoutHorizontalBranch(b.id, rootOwn.w / 2, cursorY + bh / 2, 1);
+          cursorY += bh + V_GAP + 8;
+        });
+        return;
+      }
+
+      // Radial Balanced: distribute primary branches across Left & Right by subtree pixel height
+      const sorted = topBranches.map((b, idx) => ({ node: b, idx, height: heightMemo.get(b.id) }));
+      const rightBranches = [];
+      const leftBranches = [];
+      let rightTotal = 0;
+      let leftTotal = 0;
+
+      sorted.forEach(item => {
+        if (rightTotal <= leftTotal) {
+          rightBranches.push(item);
+          rightTotal += item.height + V_GAP + 10;
+        } else {
+          leftBranches.push(item);
+          leftTotal += item.height + V_GAP + 10;
+        }
+      });
+
+      if (rightBranches.length) {
+        const totalR = rightBranches.reduce((s, b) => s + b.height, 0) + (rightBranches.length - 1) * (V_GAP + 10);
+        let cursorY = -totalR / 2;
+        rightBranches.forEach(b => {
+          layoutHorizontalBranch(b.node.id, rootOwn.w / 2, cursorY + b.height / 2, 1);
+          cursorY += b.height + V_GAP + 10;
+        });
+      }
+
+      if (leftBranches.length) {
+        const totalL = leftBranches.reduce((s, b) => s + b.height, 0) + (leftBranches.length - 1) * (V_GAP + 10);
+        let cursorY = -totalL / 2;
+        leftBranches.forEach(b => {
+          layoutHorizontalBranch(b.node.id, -rootOwn.w / 2, cursorY + b.height / 2, -1);
+          cursorY += b.height + V_GAP + 10;
+        });
+      }
+    }
+
+    function fitMapToViewport() {
+      const visibleNodes = state.nodes.filter(isNodeVisible);
+      if (!visibleNodes.length) return centerMap();
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      visibleNodes.forEach(n => {
+        const { w, h } = measureItem(ctx, n, 'node');
+        minX = Math.min(minX, n.x - w / 2);
+        maxX = Math.max(maxX, n.x + w / 2);
+        minY = Math.min(minY, n.y - h / 2);
+        maxY = Math.max(maxY, n.y + h / 2);
+      });
+
+      const tbH = (document.getElementById('topToolbar')?.offsetHeight || 64) + 36;
+      const availW = Math.max(window.innerWidth - 120, 320);
+      const availH = Math.max(window.innerHeight - tbH - 90, 260);
+      const mapW = Math.max(maxX - minX, 200);
+      const mapH = Math.max(maxY - minY, 160);
+
+      const newScale = Math.min(Math.max(Math.min(availW / mapW, availH / mapH), 0.3), 1.15);
+      const centerWorldX = (minX + maxX) / 2;
+      const centerWorldY = (minY + maxY) / 2;
+
+      state.scale = newScale;
+      state.panX = window.innerWidth / 2 - centerWorldX * newScale;
+      state.panY = (tbH + (window.innerHeight - tbH - 50) / 2) - centerWorldY * newScale;
+      render();
+    }
+
+    /**************************************************************
+     * 4. NATIVE .MM SERIALIZER, PARSER & GRACEFUL CLOSE/SWITCHER
      **************************************************************/
     function escapeXML(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
     }
 
     function unescapeXML(str) {
       return String(str ?? '')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&apos;/g, "'")
-        .replace(/&amp;/g, '&');
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
     }
 
     function serializeNodesToMM(nodesArray) {
@@ -1584,22 +1719,14 @@
         const children = nodesArray.filter(n => n.parentId === node.id);
         const posAttr = node.parentId ? ` POSITION="${node.x >= 0 ? 'right' : 'left'}"` : '';
         const attrs = [
-          `ID="${escapeXML(node.id)}"`,
-          `TEXT="${escapeXML(node.text)}"`,
-          `COLOR="${escapeXML(node.accent)}"`,
-          `FOLDED="${node.collapsed ? 'true' : 'false'}"`,
-          `SM_X="${Math.round(node.x)}"`,
-          `SM_Y="${Math.round(node.y)}"`,
-          `SM_FILL="${escapeXML(node.fillMode)}"`,
-          `SM_SIZE="${node.fontSize}"`,
-          `SM_BOLD="${node.bold}"`,
-          `SM_ITALIC="${node.italic}"`,
-          `SM_UNDERLINE="${node.underline}"`,
-          `SM_ALIGN="${node.textAlign}"`,
-          `SM_VALIGN="${node.verticalAlign}"`,
-          `SM_WRAP="${node.wrap}"`,
-          `SM_MAXW="${node.maxWidth}"`,
-          `SM_NOTES="${escapeXML(node.notes || '')}"`
+          `ID="${escapeXML(node.id)}"`, `TEXT="${escapeXML(node.text)}"`,
+          `COLOR="${escapeXML(node.accent)}"`, `FOLDED="${node.collapsed ? 'true' : 'false'}"`,
+          `SM_X="${Math.round(node.x)}"`, `SM_Y="${Math.round(node.y)}"`,
+          `SM_FILL="${escapeXML(node.fillMode)}"`, `SM_SIZE="${node.fontSize}"`,
+          `SM_BOLD="${node.bold}"`, `SM_ITALIC="${node.italic}"`,
+          `SM_UNDERLINE="${node.underline}"`, `SM_ALIGN="${node.textAlign}"`,
+          `SM_VALIGN="${node.verticalAlign}"`, `SM_WRAP="${node.wrap}"`,
+          `SM_MAXW="${node.maxWidth}"`, `SM_NOTES="${escapeXML(node.notes || '')}"`
         ].join(' ');
 
         const fontTag = `<font NAME="Roboto" SIZE="${node.fontSize}" BOLD="${node.bold}" ITALIC="${node.italic}"/>`;
@@ -1607,11 +1734,8 @@
           ? `\n<richcontent TYPE="NOTE"><html><body><p>${escapeXML(node.notes)}</p></body></html></richcontent>`
           : '';
 
-        if (!children.length) {
-          return `<node ${attrs}${posAttr}>${fontTag}${noteTag}</node>`;
-        }
-        return `<node ${attrs}${posAttr}>\n${fontTag}${noteTag}\n` +
-          children.map(buildMMNode).join('\n') + `\n</node>`;
+        if (!children.length) return `<node ${attrs}${posAttr}>${fontTag}${noteTag}</node>`;
+        return `<node ${attrs}${posAttr}>\n${fontTag}${noteTag}\n${children.map(buildMMNode).join('\n')}\n</node>`;
       }
 
       const stickyTags = (state.stickies || []).map(st =>
@@ -1622,7 +1746,7 @@
         `<sm_sketch ID="${escapeXML(sk.id)}" CAPTION="${escapeXML(sk.caption || '')}" X="${Math.round(sk.x)}" Y="${Math.round(sk.y)}" W="${sk.w}" H="${sk.h}" COLOR="${escapeXML(sk.accent)}" STROKES="${escapeXML(JSON.stringify(sk.strokes || []))}" />`
       ).join('\n');
 
-      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SM_PALETTE="${activePaletteKey}" SM_TITLE="${escapeXML(state.mapTitle)}" SM_SUBTITLE="${escapeXML(state.mapSubtitle)}">\n${buildMMNode(root)}\n${stickyTags}\n${sketchTags}\n</map>`;
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<map version="1.0.1" SM_PALETTE="${activePaletteKey}" SM_LAYOUT="${state.layoutMode}" SM_TITLE="${escapeXML(state.mapTitle)}" SM_SUBTITLE="${escapeXML(state.mapSubtitle)}">\n${buildMMNode(root)}\n${stickyTags}\n${sketchTags}\n</map>`;
     }
 
     function parseMMToNodes(xmlString) {
@@ -1632,13 +1756,20 @@
       const savedPal = mapEl && (mapEl.getAttribute('SM_PALETTE') || mapEl.getAttribute('SUTRA_PALETTE'));
       if (savedPal && PALETTES[savedPal]) applyPaletteTheme(savedPal, false);
 
+      const savedLayout = mapEl && mapEl.getAttribute('SM_LAYOUT');
+      if (savedLayout) {
+        state.layoutMode = savedLayout;
+        document.getElementById('layoutModeSelect').value = savedLayout;
+      }
+
       const savedTitle = mapEl && mapEl.getAttribute('SM_TITLE');
       const savedSub = mapEl && mapEl.getAttribute('SM_SUBTITLE');
-
       const rootElem = xmlDoc.querySelector('map > node') || xmlDoc.querySelector('body > outline');
       if (!rootElem) return null;
 
       const imported = [];
+      let hasManualCoords = false;
+
       function traverse(elem, parentId, depth, index) {
         const id = elem.getAttribute('ID') || (parentId ? 'n_' + Math.random().toString(36).slice(2, 8) : 'root');
         const text = unescapeXML(elem.getAttribute('TEXT') || elem.getAttribute('text') || 'Node');
@@ -1647,11 +1778,10 @@
 
         const sx = elem.getAttribute('SM_X') ?? elem.getAttribute('SUTRA_X');
         const sy = elem.getAttribute('SM_Y') ?? elem.getAttribute('SUTRA_Y');
+        if (sx !== null && sy !== null) hasManualCoords = true;
 
         const nodeObj = normalizeNode({
-          id,
-          parentId,
-          text,
+          id, parentId, text,
           x: sx !== null ? Number(sx) : depth * 250,
           y: sy !== null ? Number(sy) : index * 80,
           accent: elem.getAttribute('COLOR') || currentPalette().swatches[depth % 5],
@@ -1713,6 +1843,11 @@
         state.stickies = importedStickies;
         state.sketches = importedSketches;
         syncMapTitleInputs();
+        if (!hasManualCoords) {
+          state.nodes = imported;
+          applyAutoLayout('radial');
+          return state.nodes;
+        }
       }
       return imported.length ? imported : null;
     }
@@ -1720,6 +1855,7 @@
     function syncMapTitleInputs() {
       document.getElementById('map-title-input').value = state.mapTitle || '';
       document.getElementById('map-subtitle-input').value = state.mapSubtitle || '';
+      document.getElementById('layoutModeSelect').value = state.layoutMode || 'manual';
     }
 
     document.getElementById('map-title-input').addEventListener('input', (e) => {
@@ -1731,6 +1867,93 @@
       state.mapSubtitle = e.target.value;
       saveState(false);
     });
+
+    function archiveCurrentMapToRecents() {
+      if (!state.nodes || state.nodes.length === 0) return;
+      try {
+        const recents = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENTS) || '[]');
+        const mmXML = serializeNodesToMM(state.nodes);
+        const filtered = recents.filter(r => r.id !== state.mapId && r.title !== state.mapTitle);
+        filtered.unshift({
+          id: state.mapId,
+          title: state.mapTitle || 'Untitled Mindmap',
+          nodeCount: state.nodes.length,
+          updatedAt: new Date().toLocaleString(),
+          mm: mmXML
+        });
+        localStorage.setItem(STORAGE_KEY_RECENTS, JSON.stringify(filtered.slice(0, 12)));
+      } catch (e) {}
+    }
+
+    function openCloseMapModal() {
+      archiveCurrentMapToRecents();
+      document.getElementById('closeModalActiveName').textContent =
+        `${state.mapTitle || 'Untitled Mindmap'} (${state.nodes.length} nodes, ${state.stickies.length} stickies, ${state.sketches.length} sketches)`;
+
+      const listEl = document.getElementById('recentMapsList');
+      const recents = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENTS) || '[]');
+      if (!recents.length) {
+        listEl.innerHTML = `<div class="file-row"><span class="file-meta">No other maps archived yet.</span></div>`;
+      } else {
+        listEl.innerHTML = recents.map((r, idx) => `
+          <div class="file-row">
+            <div>
+              <strong>${r.title}</strong>
+              <span class="file-meta">${r.nodeCount} nodes • ${r.updatedAt}</span>
+            </div>
+            <button class="btn btn-ink" onclick="loadRecentMap(${idx})">Open Map</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('closeMapModalBackdrop').classList.add('open');
+    }
+
+    function closeCloseMapModal() {
+      document.getElementById('closeMapModalBackdrop').classList.remove('open');
+    }
+
+    function confirmCloseAndStartBlank() {
+      archiveCurrentMapToRecents();
+      historyStack = [];
+      redoStack = [];
+      state.mapId = 'map_' + Date.now();
+      state.mapTitle = 'Untitled Mindmap';
+      state.mapSubtitle = 'Spatial Overview & Key Relationships';
+      state.layoutMode = 'manual';
+      state.nodes = DEFAULT_NODES();
+      state.stickies = [];
+      state.sketches = [];
+      state.selectedId = 'root';
+      state.selectedType = 'node';
+      state.contextBarHidden = false;
+      state.driveFileId = null;
+      state.driveFileName = null;
+      syncMapTitleInputs();
+      saveState(false);
+      centerMap();
+      closeCloseMapModal();
+      setSyncStatus('CLOSED PREVIOUS MAP • NEW WORKSPACE');
+    }
+
+    function loadRecentMap(index) {
+      const recents = JSON.parse(localStorage.getItem(STORAGE_KEY_RECENTS) || '[]');
+      const item = recents[index];
+      if (!item || !item.mm) return;
+      archiveCurrentMapToRecents();
+      const parsed = parseMMToNodes(item.mm);
+      if (parsed) {
+        state.mapId = item.id || ('map_' + Date.now());
+        state.nodes = parsed;
+        state.selectedId = 'root';
+        state.selectedType = 'node';
+        state.driveFileId = null;
+        state.driveFileName = null;
+        saveState(false);
+        fitMapToViewport();
+        closeCloseMapModal();
+        setSyncStatus(`SWITCHED TO: ${item.title}`);
+      }
+    }
 
     function loadInitialLocalState() {
       let savedMM = localStorage.getItem(STORAGE_KEY_MM);
@@ -1746,6 +1969,7 @@
       if (savedMeta) {
         try {
           const meta = JSON.parse(savedMeta);
+          state.mapId = meta.mapId || state.mapId;
           state.driveFileId = meta.driveFileId || null;
           state.driveFileName = meta.driveFileName || null;
           if (meta.palette && PALETTES[meta.palette]) applyPaletteTheme(meta.palette, false);
@@ -1766,12 +1990,13 @@
       const mmXML = serializeNodesToMM(state.nodes);
       localStorage.setItem(STORAGE_KEY_MM, mmXML);
       localStorage.setItem(STORAGE_KEY_META, JSON.stringify({
+        mapId: state.mapId,
         driveFileId: state.driveFileId,
         driveFileName: state.driveFileName,
         palette: activePaletteKey
       }));
       document.getElementById('telemetry-status').textContent =
-        `NODES: ${state.nodes.length} | STICKIES: ${state.stickies.length} | SKETCHES: ${state.sketches.length} | ${currentPalette().name}`;
+        `NODES: ${state.nodes.length} | STICKIES: ${state.stickies.length} | SKETCHES: ${state.sketches.length} | ${state.layoutMode.toUpperCase()}`;
       updateFormatToolbarState();
       syncNotePanelWithSelection();
       setSyncStatus('CACHED IN BROWSER');
@@ -1779,15 +2004,14 @@
 
     function saveLocalMMExplicit() {
       saveState(false);
+      archiveCurrentMapToRecents();
       const xml = serializeNodesToMM(state.nodes);
       const fileName = `${getRootSlug()}.mm`;
       downloadFile(xml, fileName, 'application/xml');
       setSyncStatus(`SAVED FILE: ${fileName}`);
     }
 
-    function setSyncStatus(msg) {
-      document.getElementById('sync-status').textContent = msg;
-    }
+    function setSyncStatus(msg) { document.getElementById('sync-status').textContent = msg; }
 
     function isNodeVisible(node) {
       let curr = node;
@@ -1801,7 +2025,7 @@
     }
 
     /**************************************************************
-     * 4. MULTI-WORD AUTO-WRAP, STICKY NOTES & VECTOR SKETCH RENDERER
+     * 5. MULTI-WORD AUTO-WRAP, STICKY NOTES & VECTOR SKETCH RENDERER
      **************************************************************/
     const INTERNAL_PAD = 9.6;
 
@@ -1845,11 +2069,7 @@
           const candidate = currentLine + ' ' + word;
           const m = ctxTarget.measureText(candidate).width;
           if (shouldWrap && m > maxTextWidth) {
-            lines.push({
-              text: currentLine,
-              width: ctxTarget.measureText(currentLine).width,
-              words: currentWords
-            });
+            lines.push({ text: currentLine, width: ctxTarget.measureText(currentLine).width, words: currentWords });
             currentLine = word;
             currentWords = [word];
           } else {
@@ -1857,11 +2077,7 @@
             currentWords.push(word);
           }
         }
-        lines.push({
-          text: currentLine,
-          width: ctxTarget.measureText(currentLine).width,
-          words: currentWords
-        });
+        lines.push({ text: currentLine, width: ctxTarget.measureText(currentLine).width, words: currentWords });
       });
 
       const lineHeight = Math.round((item.fontSize || (isSticky ? 14 : 16)) * 1.35);
@@ -1890,11 +2106,8 @@
       const textAreaW = textRight - textLeft;
 
       let startY = item.y + topOffset / 2 - totalTextH / 2 + lineHeight / 2;
-      if (item.verticalAlign === 'top') {
-        startY = ry + INTERNAL_PAD + topOffset + lineHeight / 2;
-      } else if (item.verticalAlign === 'bottom') {
-        startY = ry + h - INTERNAL_PAD - totalTextH + lineHeight / 2;
-      }
+      if (item.verticalAlign === 'top') startY = ry + INTERNAL_PAD + topOffset + lineHeight / 2;
+      else if (item.verticalAlign === 'bottom') startY = ry + h - INTERNAL_PAD - totalTextH + lineHeight / 2;
 
       ctxTarget.font = getNodeFontString(item, isSticky);
       ctxTarget.fillStyle = textHex;
@@ -1905,15 +2118,12 @@
         const isLastLine = idx === lines.length - 1;
         const align = item.textAlign || (isSticky ? 'left' : 'center');
 
-        let drawX = textLeft + textAreaW / 2;
         if (align === 'left' || (align === 'justify' && (isLastLine || lineObj.words.length <= 1))) {
           ctxTarget.textAlign = 'left';
-          drawX = textLeft;
-          ctxTarget.fillText(lineObj.text, drawX, ly);
+          ctxTarget.fillText(lineObj.text, textLeft, ly);
         } else if (align === 'right') {
           ctxTarget.textAlign = 'right';
-          drawX = textRight;
-          ctxTarget.fillText(lineObj.text, drawX, ly);
+          ctxTarget.fillText(lineObj.text, textRight, ly);
         } else if (align === 'justify' && lineObj.words.length > 1 && !isLastLine) {
           ctxTarget.textAlign = 'left';
           const totalWordsWidth = lineObj.words.reduce((acc, wStr) => acc + ctxTarget.measureText(wStr).width, 0);
@@ -1925,8 +2135,7 @@
           });
         } else {
           ctxTarget.textAlign = 'center';
-          drawX = textLeft + textAreaW / 2;
-          ctxTarget.fillText(lineObj.text, drawX, ly);
+          ctxTarget.fillText(lineObj.text, textLeft + textAreaW / 2, ly);
         }
 
         if (item.underline && lineObj.width > 0) {
@@ -2011,7 +2220,6 @@
       ctxTarget.translate(offsetX, offsetY);
       ctxTarget.scale(scaleFactor, scaleFactor);
 
-      // 1. Floating Sticky Notes Layer
       (state.stickies || []).forEach(sticky => {
         const isSelected = showSelection && state.selectedType === 'sticky' && sticky.id === state.selectedId;
         const layout = computeItemLayout(ctxTarget, sticky, 'sticky');
@@ -2046,13 +2254,11 @@
         drawFormattedLines(ctxTarget, sticky, layout, rx, ry, true, pal.ink);
       });
 
-      // 2. Freehand Sketch Cards Layer
       (state.sketches || []).forEach(sk => {
         const isSelected = showSelection && state.selectedType === 'sketch' && sk.id === state.selectedId;
         drawSketchCard(ctxTarget, sk, isSelected, pal);
       });
 
-      // 3. Branch Connectors
       const visibleNodes = state.nodes.filter(isNodeVisible);
       visibleNodes.forEach(node => {
         if (!node.parentId) return;
@@ -2060,15 +2266,20 @@
         if (!parent) return;
 
         ctxTarget.beginPath();
-        const midX = (parent.x + node.x) / 2;
-        ctxTarget.moveTo(parent.x, parent.y);
-        ctxTarget.bezierCurveTo(midX, parent.y, midX, node.y, node.x, node.y);
+        if (state.layoutMode === 'top-down') {
+          const midY = (parent.y + node.y) / 2;
+          ctxTarget.moveTo(parent.x, parent.y);
+          ctxTarget.bezierCurveTo(parent.x, midY, node.x, midY, node.x, node.y);
+        } else {
+          const midX = (parent.x + node.x) / 2;
+          ctxTarget.moveTo(parent.x, parent.y);
+          ctxTarget.bezierCurveTo(midX, parent.y, midX, node.y, node.x, node.y);
+        }
         ctxTarget.strokeStyle = node.accent || pal.ink;
         ctxTarget.lineWidth = 2;
         ctxTarget.stroke();
       });
 
-      // 4. Mindmap Nodes
       visibleNodes.forEach(node => {
         const isRoot = !node.parentId;
         const isSelected = showSelection && state.selectedType === 'node' && node.id === state.selectedId;
@@ -2130,12 +2341,8 @@
     }
 
     function getSelectedItem() {
-      if (state.selectedType === 'sticky') {
-        return state.stickies.find(s => s.id === state.selectedId) || null;
-      }
-      if (state.selectedType === 'sketch') {
-        return state.sketches.find(sk => sk.id === state.selectedId) || null;
-      }
+      if (state.selectedType === 'sticky') return state.stickies.find(s => s.id === state.selectedId) || null;
+      if (state.selectedType === 'sketch') return state.sketches.find(sk => sk.id === state.selectedId) || null;
       return state.nodes.find(n => n.id === state.selectedId) || state.nodes[0];
     }
 
@@ -2155,9 +2362,7 @@
         const el = document.getElementById(btnId);
         if (el) el.style.display = isNode ? 'inline-block' : 'none';
       });
-      if (isNode && !sel.parentId) {
-        document.getElementById('ctxReparent').style.display = 'none';
-      }
+      if (isNode && !sel.parentId) document.getElementById('ctxReparent').style.display = 'none';
 
       const { h } = measureItem(ctx, sel, state.selectedType);
       const sx = sel.x * state.scale + state.panX;
@@ -2183,7 +2388,6 @@
     }
     window.addEventListener('resize', resizeCanvas);
 
-    // High-DPI Full Backing Buffer Clear (Eliminates Bottom Ghost Trails)
     function render() {
       const dpr = window.devicePixelRatio || 1;
       ctx.save();
@@ -2198,9 +2402,10 @@
     }
 
     /**************************************************************
-     * 5. DOCUMENT-TO-MINDMAP CONVERTER (OFFLINE + GEMINI AI)
+     * 6. LARGE-PDF BOOKMARK/TOC EXTRACTOR + DOCUMENT CONVERTER
      **************************************************************/
     let docImportMode = 'offline';
+    let loadedPdfDoc = null;
 
     function openDocImportModal() {
       const savedKey = localStorage.getItem('sm_gemini_api_key') || '';
@@ -2219,11 +2424,67 @@
       document.getElementById('geminiConfigBox').style.display = mode === 'gemini' ? 'block' : 'none';
     }
 
+    async function extractPdfOutlineAsMarkdown(pdfDoc) {
+      const outline = await pdfDoc.getOutline();
+      if (!outline || !outline.length) return null;
+
+      let mdLines = [];
+      async function walkOutline(items, depth) {
+        const prefix = '#'.repeat(Math.min(depth + 1, 4));
+        for (const item of items) {
+          const title = (item.title || 'Section').trim();
+          let pageNumStr = '';
+          try {
+            if (typeof item.dest === 'string') {
+              const dest = await pdfDoc.getDestination(item.dest);
+              if (dest && dest[0]) {
+                const idx = await pdfDoc.getPageIndex(dest[0]);
+                pageNumStr = ` (p. ${idx + 1})`;
+              }
+            } else if (Array.isArray(item.dest) && item.dest[0]) {
+              const idx = await pdfDoc.getPageIndex(item.dest[0]);
+              pageNumStr = ` (p. ${idx + 1})`;
+            }
+          } catch (e) {}
+          mdLines.push(`${prefix} ${title}${pageNumStr}`);
+          if (item.items && item.items.length) {
+            await walkOutline(item.items, depth + 1);
+          }
+        }
+      }
+
+      await walkOutline(outline, 0);
+      return mdLines.join('\n');
+    }
+
+    async function extractPdfRangeText() {
+      if (!loadedPdfDoc) return;
+      const statusEl = document.getElementById('docLoadedFilename');
+      const textarea = document.getElementById('docSourceTextarea');
+      const startP = Math.max(1, Number(document.getElementById('pdfStartPage').value) || 1);
+      const endP = Math.min(loadedPdfDoc.numPages, Number(document.getElementById('pdfEndPage').value) || Math.min(25, loadedPdfDoc.numPages));
+
+      let fullText = '';
+      for (let p = startP; p <= endP; p++) {
+        statusEl.textContent = `Extracting PDF pages ${p} / ${endP} (of ${loadedPdfDoc.numPages})...`;
+        const page = await loadedPdfDoc.getPage(p);
+        const content = await page.getTextContent();
+        const strings = content.items.map(item => item.str);
+        fullText += `## Page ${p}\n` + strings.join(' ') + '\n\n';
+        if (p % 10 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+      textarea.value = fullText.trim();
+      statusEl.textContent = `Extracted pages ${startP}–${endP} of ${loadedPdfDoc.numPages}`;
+    }
+
     async function handleDocFileSelected(event) {
       const file = event.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById('docLoadedFilename');
       const textarea = document.getElementById('docSourceTextarea');
+      const pdfBox = document.getElementById('pdfControlsBox');
+      loadedPdfDoc = null;
+      pdfBox.style.display = 'none';
       statusEl.textContent = `Reading ${file.name}...`;
 
       try {
@@ -2233,94 +2494,93 @@
           const arrayBuffer = await file.arrayBuffer();
           const result = await window.mammoth.convertToMarkdown({ arrayBuffer });
           textarea.value = result.value || '';
+          statusEl.textContent = `Loaded DOCX: ${file.name}`;
         } else if (lower.endsWith('.pdf')) {
           if (!window.pdfjsLib) throw new Error('PDF parser still loading. Try again in a moment.');
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const arrayBuffer = await file.arrayBuffer();
-          const pdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-          let fullText = '';
-          for (let p = 1; p <= pdfDoc.numPages; p++) {
-            const page = await pdfDoc.getPage(p);
-            const content = await page.getTextContent();
-            const strings = content.items.map(item => item.str);
-            fullText += strings.join(' ') + '\n\n';
+          loadedPdfDoc = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+          pdfBox.style.display = 'flex';
+          document.getElementById('pdfPageInfo').textContent = `${loadedPdfDoc.numPages} Pages`;
+          document.getElementById('pdfStartPage').value = 1;
+          document.getElementById('pdfEndPage').value = Math.min(25, loadedPdfDoc.numPages);
+
+          statusEl.textContent = `Inspecting PDF Bookmarks / Table of Contents (${loadedPdfDoc.numPages} pages)...`;
+          const tocMarkdown = await extractPdfOutlineAsMarkdown(loadedPdfDoc);
+
+          if (tocMarkdown && tocMarkdown.split('\n').length >= 3) {
+            textarea.value = `# ${file.name.replace(/\.pdf$/i, '')}\n${tocMarkdown}`;
+            statusEl.textContent = `Extracted Full Table of Contents (${tocMarkdown.split('\n').length} sections across ${loadedPdfDoc.numPages} pages)`;
+          } else {
+            await extractPdfRangeText();
           }
-          textarea.value = fullText.trim();
         } else {
           const text = await file.text();
           textarea.value = text;
+          statusEl.textContent = `Loaded: ${file.name}`;
         }
-        statusEl.textContent = `Loaded: ${file.name}`;
       } catch (err) {
         statusEl.textContent = `Error reading file: ${err.message}`;
       }
     }
 
-    function buildTreeFromStructuredOutline(treeData) {
+    function buildTreeFromStructuredOutline(treeData, autoFoldDense = true) {
       const pal = currentPalette();
       const swatches = pal.swatches;
       const newNodes = [];
 
       const rootTitle = (treeData.title || 'Document Overview').slice(0, 72);
       const rootNode = normalizeNode({
-        id: 'root',
-        parentId: null,
-        text: rootTitle,
-        x: 0,
-        y: 0,
-        accent: pal.rootFill,
-        fillMode: 'solid',
-        fontSize: 20,
-        bold: true,
+        id: 'root', parentId: null, text: rootTitle, x: 0, y: 0,
+        accent: pal.rootFill, fillMode: 'solid', fontSize: 20, bold: true,
         notes: treeData.notes || ''
       }, 0);
       newNodes.push(rootNode);
 
-      const branches = treeData.children || [];
-      const half = Math.ceil(branches.length / 2);
-
-      branches.forEach((branch, bIdx) => {
-        const isRight = bIdx < half;
-        const sideIdx = isRight ? bIdx : (bIdx - half);
-        const sideCount = isRight ? half : (branches.length - half);
-        const bY = (sideIdx - (sideCount - 1) / 2) * 165;
-        const bX = isRight ? 290 : -290;
-        const accent = swatches[bIdx % swatches.length];
-
-        const branchId = 'n_doc_' + bIdx + '_' + Date.now();
-        newNodes.push(normalizeNode({
-          id: branchId,
-          parentId: 'root',
-          text: (branch.title || 'Section').slice(0, 65),
-          x: bX,
-          y: bY,
-          accent,
-          fillMode: 'outline',
-          notes: branch.notes || ''
-        }, newNodes.length));
-
-        const subItems = branch.children || [];
-        subItems.forEach((sub, sIdx) => {
-          const sY = bY + (sIdx - (subItems.length - 1) / 2) * 68;
-          const sX = isRight ? bX + 270 : bX - 270;
-          const subId = branchId + '_s_' + sIdx;
-          newNodes.push(normalizeNode({
-            id: subId,
-            parentId: branchId,
-            text: (sub.title || 'Point').slice(0, 65),
-            x: sX,
-            y: sY,
+      function addChildrenRecursive(parentNode, childrenArr, depth, branchAccent) {
+        if (!Array.isArray(childrenArr)) return;
+        childrenArr.forEach((item, idx) => {
+          const accent = depth === 1 ? swatches[idx % swatches.length] : branchAccent;
+          const childId = `${parentNode.id}_c${idx}_${Math.random().toString(36).slice(2, 6)}`;
+          const childNode = normalizeNode({
+            id: childId,
+            parentId: parentNode.id,
+            text: (item.title || 'Section').slice(0, 68),
+            x: 0,
+            y: 0,
             accent,
             fillMode: 'outline',
-            notes: sub.notes || ''
-          }, newNodes.length));
+            notes: item.notes || '',
+            collapsed: false
+          }, newNodes.length);
+          newNodes.push(childNode);
+          if (item.children && item.children.length) {
+            addChildrenRecursive(childNode, item.children, depth + 1, accent);
+          }
         });
-      });
+      }
+
+      addChildrenRecursive(rootNode, treeData.children || [], 1, pal.coral);
+
+      if (autoFoldDense && newNodes.length > 25) {
+        const depthMap = new Map([['root', 0]]);
+        newNodes.forEach(n => {
+          if (n.parentId && depthMap.has(n.parentId)) {
+            depthMap.set(n.id, depthMap.get(n.parentId) + 1);
+          }
+        });
+        newNodes.forEach(n => {
+          const d = depthMap.get(n.id) || 0;
+          const hasKids = newNodes.some(c => c.parentId === n.id);
+          if (d >= 2 && hasKids) n.collapsed = true;
+        });
+      }
 
       return newNodes;
     }
 
-    function parseDocumentOffline(rawText) {
+    function parseDocumentOffline(rawText, autoFoldDense = true) {
       const lines = rawText.split(/\r?\n/);
       const tree = { title: 'Document Structure', notes: '', children: [] };
       let currentH2 = null;
@@ -2363,36 +2623,26 @@
           currentH3 = { title: bulletText, notes: '', children: [] };
           currentH2.children.push(currentH3);
         } else {
-          // Body prose attaches into the active node's Note drawer
-          if (currentH3) {
-            currentH3.notes = (currentH3.notes ? currentH3.notes + '\n' : '') + line;
-          } else if (currentH2) {
-            currentH2.notes = (currentH2.notes ? currentH2.notes + '\n' : '') + line;
-          } else {
-            tree.notes = (tree.notes ? tree.notes + '\n' : '') + line;
-          }
+          if (currentH3) currentH3.notes = (currentH3.notes ? currentH3.notes + '\n' : '') + line;
+          else if (currentH2) currentH2.notes = (currentH2.notes ? currentH2.notes + '\n' : '') + line;
+          else tree.notes = (tree.notes ? tree.notes + '\n' : '') + line;
         }
       });
 
-      // Fallback if plain prose without headings/bullets
       if (!tree.children.length) {
         const sentences = rawText.split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 10);
         if (sentences.length) {
           tree.title = sentences[0].slice(0, 52);
-          sentences.slice(1, 9).forEach((s, idx) => {
-            tree.children.push({
-              title: `Point ${idx + 1}: ${s.slice(0, 38)}...`,
-              notes: s,
-              children: []
-            });
+          sentences.slice(1, 11).forEach((s, idx) => {
+            tree.children.push({ title: `Point ${idx + 1}: ${s.slice(0, 38)}...`, notes: s, children: [] });
           });
         }
       }
 
-      return buildTreeFromStructuredOutline(tree);
+      return buildTreeFromStructuredOutline(tree, autoFoldDense);
     }
 
-    async function parseDocumentWithGemini(rawText, apiKey) {
+    async function parseDocumentWithGemini(rawText, apiKey, autoFoldDense = true) {
       const prompt = `Convert the following document into a structured mindmap JSON object with this exact schema:
 {
   "title": "Concise Main Document Title (max 6 words)",
@@ -2407,9 +2657,9 @@
     }
   ]
 }
-Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText.slice(0, 18000)}`;
+Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText.slice(0, 28000)}`;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -2419,13 +2669,11 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error?.message || `Gemini API Error (${res.status})`);
-      }
+      if (!res.ok) throw new Error(data.error?.message || `Gemini API Error (${res.status})`);
 
       const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
       const parsedTree = JSON.parse(jsonText);
-      return buildTreeFromStructuredOutline(parsedTree);
+      return buildTreeFromStructuredOutline(parsedTree, autoFoldDense);
     }
 
     async function runDocumentToMindmap() {
@@ -2435,6 +2683,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         return;
       }
 
+      const targetMode = document.querySelector('input[name="importTargetMode"]:checked')?.value || 'replace';
+      const autoFoldDense = document.getElementById('chkAutoFoldDense').checked;
       const btn = document.getElementById('btnRunDocConvert');
       const statusEl = document.getElementById('docConvertStatus');
       btn.disabled = true;
@@ -2444,32 +2694,48 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         let generatedNodes = null;
         if (docImportMode === 'gemini') {
           const apiKey = document.getElementById('geminiApiKeyInput').value.trim();
-          if (!apiKey) {
-            throw new Error('Enter your Gemini API key or switch to Option A (Offline Structural Parser).');
-          }
+          if (!apiKey) throw new Error('Enter your Gemini API key or switch to Option A (Offline Structural Parser).');
           localStorage.setItem('sm_gemini_api_key', apiKey);
-          statusEl.textContent = 'Synthesizing hierarchy with Gemini...';
-          generatedNodes = await parseDocumentWithGemini(rawText, apiKey);
+          statusEl.textContent = 'Synthesizing hierarchy with Gemini 3.8 Flash...';
+          generatedNodes = await parseDocumentWithGemini(rawText, apiKey, autoFoldDense);
         } else {
-          generatedNodes = parseDocumentOffline(rawText);
+          generatedNodes = parseDocumentOffline(rawText, autoFoldDense);
         }
 
         if (generatedNodes && generatedNodes.length) {
           pushHistory();
-          state.nodes = generatedNodes;
-          state.stickies = [];
-          state.sketches = [];
-          state.mapTitle = generatedNodes[0].text;
-          state.mapSubtitle = `Generated from Document (${generatedNodes.length} nodes)`;
-          state.selectedId = 'root';
-          state.selectedType = 'node';
-          state.driveFileId = null;
-          state.driveFileName = null;
-          syncMapTitleInputs();
+          if (targetMode === 'attach' && state.selectedType === 'node' && state.selectedId) {
+            const attachParent = state.nodes.find(n => n.id === state.selectedId) || state.nodes[0];
+            attachParent.collapsed = false;
+            const prefix = 'att_' + Date.now() + '_';
+            generatedNodes.forEach(gn => {
+              gn.id = prefix + gn.id;
+              gn.parentId = gn.parentId ? (prefix + gn.parentId) : attachParent.id;
+              if (gn.parentId === attachParent.id) gn.fillMode = 'outline';
+            });
+            state.nodes.push(...generatedNodes);
+          } else {
+            archiveCurrentMapToRecents();
+            state.mapId = 'map_' + Date.now();
+            state.nodes = generatedNodes;
+            state.stickies = [];
+            state.sketches = [];
+            state.mapTitle = generatedNodes[0].text;
+            state.mapSubtitle = `Generated from Document (${generatedNodes.length} nodes)`;
+            state.selectedId = 'root';
+            state.selectedType = 'node';
+            state.driveFileId = null;
+            state.driveFileName = null;
+            syncMapTitleInputs();
+          }
+
+          state.layoutMode = 'radial';
+          document.getElementById('layoutModeSelect').value = 'radial';
+          applyAutoLayout('radial');
           saveState(false);
-          centerMap();
+          fitMapToViewport();
           closeDocImportModal();
-          setSyncStatus(`IMPORTED DOC (${generatedNodes.length} NODES)`);
+          setSyncStatus(`IMPORTED (${generatedNodes.length} NODES • ZERO-OVERLAP)`);
         }
       } catch (err) {
         alert('Document Conversion Error: ' + err.message);
@@ -2481,7 +2747,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     /**************************************************************
-     * 6. APPLE PENCIL / TOUCH SKETCH PAD ENGINE
+     * 7. APPLE PENCIL / TOUCH SKETCH PAD ENGINE
      **************************************************************/
     const sketchPad = document.getElementById('sketch-pad');
     const sketchCtx = sketchPad.getContext('2d');
@@ -2507,9 +2773,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       redrawSketchPad();
     }
 
-    function setSketchPenColor(hex) {
-      sketchPenColor = hex;
-    }
+    function setSketchPenColor(hex) { sketchPenColor = hex; }
 
     function setSketchPenWidth(w) {
       sketchPenWidth = w;
@@ -2518,15 +2782,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       document.getElementById('penBold').classList.toggle('active', w === 8);
     }
 
-    function undoSketchStroke() {
-      sketchStrokes.pop();
-      redrawSketchPad();
-    }
-
-    function clearSketchPad() {
-      sketchStrokes = [];
-      redrawSketchPad();
-    }
+    function undoSketchStroke() { sketchStrokes.pop(); redrawSketchPad(); }
+    function clearSketchPad() { sketchStrokes = []; redrawSketchPad(); }
 
     function redrawSketchPad() {
       sketchCtx.clearRect(0, 0, sketchPad.width, sketchPad.height);
@@ -2578,9 +2835,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       redrawSketchPad();
     });
 
-    sketchPad.addEventListener('pointerup', () => {
-      activeStroke = null;
-    });
+    sketchPad.addEventListener('pointerup', () => { activeStroke = null; });
 
     function closeSketchModal(commit = true) {
       document.getElementById('sketchModalBackdrop').classList.remove('open');
@@ -2618,7 +2873,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     /**************************************************************
-     * 7. REPARENTING & RESPONSIVE TOUCH/PENCIL CANVAS INTERACTION
+     * 8. MULTI-TOUCH PINCH & PAN ISOLATION + CANVAS INTERACTION
      **************************************************************/
     function isDescendantOf(candidateId, ancestorId) {
       let curr = state.nodes.find(n => n.id === candidateId);
@@ -2670,10 +2925,16 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       state.selectedId = src.id;
       state.selectedType = 'node';
       cancelReparentMode();
+      if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
       saveState(false);
       setSyncStatus(`LINKED TO: ${targetNode.text.slice(0, 20)}`);
       render();
     }
+
+    const activePointers = new Map();
+    let initialPinchDist = 0;
+    let initialPinchScale = 1;
+    let isMultiTouchGesture = false;
 
     let isPanning = false;
     let candidateItem = null;
@@ -2685,10 +2946,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     let lastTapId = null;
 
     function screenToWorld(sx, sy) {
-      return {
-        x: (sx - state.panX) / state.scale,
-        y: (sy - state.panY) / state.scale
-      };
+      return { x: (sx - state.panX) / state.scale, y: (sy - state.panY) / state.scale };
     }
 
     function findItemAt(wx, wy) {
@@ -2720,19 +2978,33 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
     container.addEventListener('pointerdown', (e) => {
       if (e.target !== canvas) return;
-      if (editingItem) closeEditor(true);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
+      if (activePointers.size >= 2) {
+        isMultiTouchGesture = true;
+        candidateItem = null;
+        isDraggingItem = false;
+        isPanning = false;
+        lastTapTime = 0;
+        lastTapId = null;
+        const pts = Array.from(activePointers.values());
+        initialPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        initialPinchScale = state.scale;
+        downScreenX = (pts[0].x + pts[1].x) / 2;
+        downScreenY = (pts[0].y + pts[1].y) / 2;
+        return;
+      }
+
+      if (editingItem) closeEditor(true);
+      isMultiTouchGesture = false;
       downScreenX = e.clientX;
       downScreenY = e.clientY;
       const world = screenToWorld(e.clientX, e.clientY);
       const hitObj = findItemAt(world.x, world.y);
 
       if (state.reparentSourceId) {
-        if (hitObj && hitObj.type === 'node') {
-          completeReparent(hitObj.item);
-        } else {
-          cancelReparentMode();
-        }
+        if (hitObj && hitObj.type === 'node') completeReparent(hitObj.item);
+        else cancelReparentMode();
         return;
       }
 
@@ -2751,7 +3023,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
           lastTapTime = 0;
           lastTapId = null;
           if (type === 'sketch') openEditSketchModal(item);
-          else openEditor(item, type);
+          else openEditor(item);
           return;
         }
         lastTapTime = now;
@@ -2763,16 +3035,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         offsetWorldX = world.x - item.x;
         offsetWorldY = world.y - item.y;
       } else {
-        const now = Date.now();
-        if (lastTapId === 'canvas_empty' && (now - lastTapTime) < 340) {
-          addFloatingNoteAt(world.x, world.y);
-          lastTapTime = 0;
-          lastTapId = null;
-          return;
-        }
-        lastTapTime = now;
-        lastTapId = 'canvas_empty';
-
+        lastTapTime = 0;
+        lastTapId = null;
         state.contextBarHidden = true;
         isPanning = true;
         container.classList.add('dragging');
@@ -2781,6 +3045,28 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (activePointers.size >= 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+
+        const targetScale = Math.min(Math.max(initialPinchScale * (dist / initialPinchDist), 0.25), 3.0);
+        state.panX = midX - (midX - state.panX) * (targetScale / state.scale) + (midX - downScreenX);
+        state.panY = midY - (midY - state.panY) * (targetScale / state.scale) + (midY - downScreenY);
+        state.scale = targetScale;
+        downScreenX = midX;
+        downScreenY = midY;
+        render();
+        return;
+      }
+
+      if (isMultiTouchGesture) return;
+
       const dx = e.clientX - downScreenX;
       const dy = e.clientY - downScreenY;
 
@@ -2804,19 +3090,26 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       }
     });
 
-    window.addEventListener('pointerup', () => {
-      if (candidateItem && !isDraggingItem) {
-        state.selectedId = candidateItem.id;
-        state.selectedType = candidateType;
-        state.contextBarHidden = false;
-        render();
+    function handlePointerRelease(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        if (!isMultiTouchGesture && candidateItem && !isDraggingItem) {
+          state.selectedId = candidateItem.id;
+          state.selectedType = candidateType;
+          state.contextBarHidden = false;
+          render();
+        }
+        if (isDraggingItem) saveState(false);
+        isMultiTouchGesture = false;
+        candidateItem = null;
+        isDraggingItem = false;
+        isPanning = false;
+        container.classList.remove('dragging');
       }
-      if (isDraggingItem) saveState(false);
-      candidateItem = null;
-      isDraggingItem = false;
-      isPanning = false;
-      container.classList.remove('dragging');
-    });
+    }
+
+    window.addEventListener('pointerup', handlePointerRelease);
+    window.addEventListener('pointercancel', handlePointerRelease);
 
     container.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -2840,18 +3133,19 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     /**************************************************************
-     * 8. EDITING, FORMATTING, STICKY NOTES & NOTE PANEL CONTROLS
+     * 9. EDITING, FORMATTING, STICKIES & NOTE PANEL CONTROLS
      **************************************************************/
     let editingItem = null;
 
-    function addFloatingNoteAt(wx, wy) {
+    function addFloatingNote() {
       pushHistory();
       const pal = currentPalette();
+      const worldCenter = screenToWorld(window.innerWidth / 2 - 140, window.innerHeight / 2 - 120);
       const sticky = normalizeSticky({
         id: 'sticky_' + Date.now(),
         text: 'Floating Note',
-        x: wx,
-        y: wy,
+        x: worldCenter.x,
+        y: worldCenter.y,
         accent: pal.amber
       }, state.stickies.length);
       state.stickies.push(sticky);
@@ -2861,11 +3155,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       saveState(false);
       render();
       openEditor(sticky);
-    }
-
-    function addFloatingNote() {
-      const worldCenter = screenToWorld(window.innerWidth / 2 - 140, window.innerHeight / 2 - 120);
-      addFloatingNoteAt(worldCenter.x, worldCenter.y);
     }
 
     function updateFormatToolbarState() {
@@ -2982,10 +3271,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       editorWrapper.style.left = `${Math.min(Math.max(sx, 150), window.innerWidth - 150)}px`;
       editorWrapper.style.top = `${Math.min(Math.max(sy, 90), window.innerHeight - 90)}px`;
       editor.value = item.text;
-      setTimeout(() => {
-        editor.focus();
-        editor.select();
-      }, 20);
+      setTimeout(() => { editor.focus(); editor.select(); }, 20);
     }
 
     function closeEditor(commit = true) {
@@ -2995,6 +3281,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         if (nextText !== editingItem.text) {
           pushHistory();
           editingItem.text = nextText;
+          if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
           saveState(false);
         }
       }
@@ -3004,15 +3291,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     editor.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        e.stopPropagation();
-        closeEditor(true);
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        closeEditor(false);
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); closeEditor(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeEditor(false); }
     });
 
     function openNotePanel(e) {
@@ -3025,20 +3305,14 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     function closeNotePanel(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      if (e) { e.preventDefault(); e.stopPropagation(); }
       const input = document.getElementById('node-notes-input');
       if (input) input.blur();
       document.getElementById('note-panel').classList.remove('open');
     }
 
     function saveAndCloseNotePanel(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      if (e) { e.preventDefault(); e.stopPropagation(); }
       saveState(false);
       setSyncStatus('NOTE SAVED (.MM)');
       closeNotePanel();
@@ -3047,11 +3321,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     function toggleNotePanel(e) {
       if (e) e.stopPropagation();
       const panel = document.getElementById('note-panel');
-      if (panel.classList.contains('open')) {
-        closeNotePanel(e);
-      } else {
-        openNotePanel(e);
-      }
+      if (panel.classList.contains('open')) closeNotePanel(e);
+      else openNotePanel(e);
     }
 
     function syncNotePanelWithSelection() {
@@ -3081,8 +3352,10 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     });
 
     function createNewMap() {
-      if (!confirm('Create a new Sutramandal map? Unsaved changes on the current canvas will be replaced.')) return;
+      if (!confirm('Create a new Sutramandal map? Current map will be archived in Recent Maps.')) return;
+      archiveCurrentMapToRecents();
       pushHistory();
+      state.mapId = 'map_' + Date.now();
       state.mapTitle = 'Untitled Mindmap';
       state.mapSubtitle = 'Spatial Overview & Key Relationships';
       state.nodes = DEFAULT_NODES();
@@ -3119,6 +3392,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       state.selectedId = newNode.id;
       state.selectedType = 'node';
       state.contextBarHidden = false;
+      if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
       saveState(false);
       render();
       openEditor(newNode);
@@ -3143,6 +3417,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       state.selectedId = newNode.id;
       state.selectedType = 'node';
       state.contextBarHidden = false;
+      if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
       saveState(false);
       render();
       openEditor(newNode);
@@ -3154,6 +3429,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       const current = getSelectedItem();
       if (!current) return;
       current.collapsed = !current.collapsed;
+      if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
       saveState(false);
       render();
     }
@@ -3210,6 +3486,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       state.selectedId = 'root';
       state.selectedType = 'node';
       state.contextBarHidden = true;
+      if (state.layoutMode !== 'manual') applyAutoLayout(state.layoutMode);
       saveState(false);
       render();
     }
@@ -3227,7 +3504,8 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         activeTag === 'TEXTAREA' ||
         document.getElementById('driveModalBackdrop').classList.contains('open') ||
         document.getElementById('sketchModalBackdrop').classList.contains('open') ||
-        document.getElementById('docImportModalBackdrop').classList.contains('open')
+        document.getElementById('docImportModalBackdrop').classList.contains('open') ||
+        document.getElementById('closeMapModalBackdrop').classList.contains('open')
       ) return;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveLocalMMExplicit(); }
@@ -3250,13 +3528,12 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     });
 
     /**************************************************************
-     * 9. GOOGLE DRIVE VAULT — SECURE SYSTEM BROWSER + WEB OAUTH
+     * 10. GOOGLE DRIVE VAULT & EXPORT ENGINE
      **************************************************************/
     const CLIENT_ID = '1004652114015-qrnt4qp1v7si4s4c7uo0ujtv58c9lodm.apps.googleusercontent.com';
     const SCOPES = 'https://www.googleapis.com/auth/drive.file';
     let tokenClient = null;
     let accessToken = sessionStorage.getItem('sm_gdrive_token') || null;
-
     let folderStack = [{ id: 'root', name: 'My Drive (Root)' }];
 
     function handleOAuthHash(hashString) {
@@ -3279,9 +3556,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
         window.Capacitor.Plugins.App.addListener('appUrlOpen', (event) => {
           if (event.url && event.url.includes('access_token=')) {
-            if (window.Capacitor.Plugins.Browser) {
-              window.Capacitor.Plugins.Browser.close().catch(() => {});
-            }
+            if (window.Capacitor.Plugins.Browser) window.Capacitor.Plugins.Browser.close().catch(() => {});
             const hashPart = event.url.split('#')[1] || '';
             handleOAuthHash(hashPart);
           }
@@ -3293,16 +3568,13 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       return Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     }
 
-    function currentDriveFolder() {
-      return folderStack[folderStack.length - 1];
-    }
+    function currentDriveFolder() { return folderStack[folderStack.length - 1]; }
 
     async function openDriveDialog(forceConsent = false) {
       if (accessToken && !forceConsent) {
         showDriveModalUI();
         return;
       }
-
       if (isCapacitorNative()) {
         const redirectUri = 'https://sutramandal.netlify.app/oauth-callback.html';
         const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth' +
@@ -3320,21 +3592,16 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         }
         return;
       }
-
       if (!window.google || !google.accounts) {
         alert('Google Identity Services still loading. Please try again in a moment.');
         return;
       }
-
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
         scope: SCOPES,
         ux_mode: 'popup',
         callback: async (resp) => {
-          if (resp.error) {
-            alert('Google Auth Error: ' + resp.error);
-            return;
-          }
+          if (resp.error) { alert('Google Auth Error: ' + resp.error); return; }
           accessToken = resp.access_token;
           sessionStorage.setItem('sm_gdrive_token', accessToken);
           showDriveModalUI();
@@ -3347,19 +3614,15 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       const backdrop = document.getElementById('driveModalBackdrop');
       const nameInput = document.getElementById('driveFilenameInput');
       const overwriteBtn = document.getElementById('btnOverwriteDrive');
-
       backdrop.classList.add('open');
       nameInput.value = state.driveFileName
         ? state.driveFileName.replace(/\.(sutramandal\.json|json|mm|opml)$/, '')
         : getRootSlug();
-
       overwriteBtn.style.display = state.driveFileId ? 'inline-flex' : 'none';
       await refreshDriveFolderContents();
     }
 
-    function closeDriveModal() {
-      document.getElementById('driveModalBackdrop').classList.remove('open');
-    }
+    function closeDriveModal() { document.getElementById('driveModalBackdrop').classList.remove('open'); }
 
     function updateBreadcrumbUI() {
       const pathText = folderStack.map(f => f.name).join(' / ');
@@ -3380,27 +3643,17 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     async function createNewDriveFolder() {
-      const folderName = prompt('Enter new folder name to create inside ' + currentDriveFolder().name + ':', 'Sutramandal');
+      const folderName = prompt('Enter new folder name inside ' + currentDriveFolder().name + ':', 'Sutramandal');
       if (!folderName || !folderName.trim()) return;
-
       const parentId = currentDriveFolder().id;
-      const bodyPayload = {
-        name: folderName.trim(),
-        mimeType: 'application/vnd.google-apps.folder'
-      };
-      if (parentId && parentId !== 'root') {
-        bodyPayload.parents = [parentId];
-      }
+      const bodyPayload = { name: folderName.trim(), mimeType: 'application/vnd.google-apps.folder' };
+      if (parentId && parentId !== 'root') bodyPayload.parents = [parentId];
 
       const res = await fetch('https://www.googleapis.com/drive/v3/files', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(bodyPayload)
       });
-
       const data = await res.json();
       if (res.ok) {
         folderStack.push({ id: data.id, name: data.name });
@@ -3408,8 +3661,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       } else {
         accessToken = null;
         sessionStorage.removeItem('sm_gdrive_token');
-        const errMsg = data.error?.message || 'Permission denied';
-        if (confirm(`Could not create folder (${errMsg}).\n\nClick OK to re-authorize Google Drive.`)) {
+        if (confirm(`Could not create folder (${data.error?.message || 'Permission denied'}).\n\nClick OK to re-authorize Google Drive.`)) {
           openDriveDialog(true);
         }
       }
@@ -3421,7 +3673,6 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       const fileListEl = document.getElementById('driveFileList');
       folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">Loading folders...</span></div>`;
       fileListEl.innerHTML = `<div class="file-row"><span class="file-meta">Loading mindmaps...</span></div>`;
-
       const parentId = currentDriveFolder().id;
 
       try {
@@ -3433,22 +3684,12 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
           headers: { Authorization: `Bearer ${accessToken}` }
         });
         const dataFolders = await resFolders.json();
-
-        if (!resFolders.ok) {
-          throw new Error(dataFolders.error?.message || 'Auth expired');
-        }
+        if (!resFolders.ok) throw new Error(dataFolders.error?.message || 'Auth expired');
 
         const folders = dataFolders.files || [];
-        if (!folders.length) {
-          folderListEl.innerHTML = `<div class="file-row"><span class="file-meta">No folders yet. Click "+ New Folder" above.</span></div>`;
-        } else {
-          folderListEl.innerHTML = folders.map(f => `
-            <div class="file-row" style="cursor:pointer;" onclick="enterDriveFolder('${f.id}', '${f.name.replace(/'/g, "\\'")}')">
-              <span>📁 <strong>${f.name}</strong></span>
-              <span class="btn" style="padding:2px 6px;">Open ▸</span>
-            </div>
-          `).join('');
-        }
+        folderListEl.innerHTML = folders.length
+          ? folders.map(f => `<div class="file-row" style="cursor:pointer;" onclick="enterDriveFolder('${f.id}', '${f.name.replace(/'/g, "\\'")}')"><span>📁 <strong>${f.name}</strong></span><span class="btn" style="padding:2px 6px;">Open ▸</span></div>`).join('')
+          : `<div class="file-row"><span class="file-meta">No folders yet.</span></div>`;
 
         const fileFilter = parentId === 'root'
           ? `mimeType != 'application/vnd.google-apps.folder' and trashed = false`
@@ -3460,67 +3701,28 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         const dataFiles = await resFiles.json();
         const files = (dataFiles.files || []).filter(f => f.name.endsWith('.mm') || f.name.endsWith('.opml') || f.name.endsWith('.json'));
 
-        if (!files.length) {
-          fileListEl.innerHTML = `<div class="file-row"><span class="file-meta">No saved mindmaps here yet.</span></div>`;
-        } else {
-          fileListEl.innerHTML = files.map(f => {
-            const dateStr = new Date(f.modifiedTime).toLocaleDateString();
-            const isCurrent = f.id === state.driveFileId;
-            return `
-              <div class="file-row">
-                <div>
-                  <strong>${f.name}</strong> ${isCurrent ? '<span style="color:#FF5539;font-size:0.7rem;">(Active)</span>' : ''}
-                  <span class="file-meta">${dateStr}</span>
-                </div>
-                <button class="btn" onclick="loadFromDrive('${f.id}', '${f.name.replace(/'/g, "\\'")}')">Load</button>
-              </div>
-            `;
-          }).join('');
-        }
+        fileListEl.innerHTML = files.length
+          ? files.map(f => `<div class="file-row"><div><strong>${f.name}</strong> ${f.id === state.driveFileId ? '<span style="color:#FF5539;font-size:0.7rem;">(Active)</span>' : ''}<span class="file-meta">${new Date(f.modifiedTime).toLocaleDateString()}</span></div><button class="btn" onclick="loadFromDrive('${f.id}', '${f.name.replace(/'/g, "\\'")}')">Load</button></div>`).join('')
+          : `<div class="file-row"><span class="file-meta">No saved mindmaps here yet.</span></div>`;
       } catch (err) {
         accessToken = null;
         sessionStorage.removeItem('sm_gdrive_token');
-        folderListEl.innerHTML = `
-          <div class="file-row" style="flex-direction:column; align-items:flex-start;">
-            <span class="file-meta" style="color:#FF5539;">Drive Session Needed: ${err.message}</span>
-            <button class="btn btn-primary" style="margin-top:6px;" onclick="openDriveDialog(true)">Sign In to Google Drive</button>
-          </div>`;
+        folderListEl.innerHTML = `<div class="file-row" style="flex-direction:column; align-items:flex-start;"><span class="file-meta" style="color:#FF5539;">Drive Session Needed: ${err.message}</span><button class="btn btn-primary" style="margin-top:6px;" onclick="openDriveDialog(true)">Sign In to Google Drive</button></div>`;
       }
     }
 
     async function saveToDrive(saveAsNew = true) {
       const rawName = document.getElementById('driveFilenameInput').value.trim() || getRootSlug();
-      const cleanBase = rawName.replace(/\.(sutramandal\.json|json|mm|opml)$/i, '');
-      const finalName = `${cleanBase}.mm`;
-
+      const finalName = `${rawName.replace(/\.(sutramandal\.json|json|mm|opml)$/i, '')}.mm`;
       setSyncStatus('SAVING .MM TO DRIVE...');
       const fileContent = serializeNodesToMM(state.nodes);
-
       const isUpdate = !saveAsNew && state.driveFileId;
       const parentId = currentDriveFolder().id;
-
-      const metadata = {
-        name: finalName,
-        mimeType: 'application/xml'
-      };
-
-      if (!isUpdate && parentId && parentId !== 'root') {
-        metadata.parents = [parentId];
-      }
+      const metadata = { name: finalName, mimeType: 'application/xml' };
+      if (!isUpdate && parentId && parentId !== 'root') metadata.parents = [parentId];
 
       const boundary = '-------sutramandal_mm_boundary';
-      const delimiter = `\r\n--${boundary}\r\n`;
-      const closeDelim = `\r\n--${boundary}--`;
-
-      const multipartBody =
-        delimiter +
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-        JSON.stringify(metadata) +
-        delimiter +
-        'Content-Type: application/xml; charset=UTF-8\r\n\r\n' +
-        fileContent +
-        closeDelim;
-
+      const multipartBody = `\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/xml; charset=UTF-8\r\n\r\n${fileContent}\r\n--${boundary}--`;
       const url = isUpdate
         ? `https://www.googleapis.com/upload/drive/v3/files/${state.driveFileId}?uploadType=multipart`
         : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
@@ -3528,13 +3730,9 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       try {
         const res = await fetch(url, {
           method: isUpdate ? 'PATCH' : 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': `multipart/related; boundary=${boundary}`
-          },
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
           body: multipartBody
         });
-
         const data = await res.json();
         if (res.ok) {
           state.driveFileId = data.id;
@@ -3543,16 +3741,11 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
           setSyncStatus(`SAVED TO DRIVE: ${finalName}`);
           document.getElementById('btnOverwriteDrive').style.display = 'inline-flex';
           await refreshDriveFolderContents();
-        } else {
-          const errDetail = data.error?.message || JSON.stringify(data);
-          setSyncStatus('DRIVE SAVE ERROR');
-          if (confirm(`Google Drive Error (${res.status}): ${errDetail}\n\nClick OK to re-authorize Drive permissions.`)) {
-            openDriveDialog(true);
-          }
+        } else if (confirm(`Google Drive Error (${res.status}): ${data.error?.message || 'Error'}\n\nClick OK to re-authorize Drive.`)) {
+          openDriveDialog(true);
         }
       } catch (networkErr) {
-        alert('Network error while saving to Google Drive: ' + networkErr.message);
-        setSyncStatus('DRIVE NETWORK ERROR');
+        alert('Network error: ' + networkErr.message);
       }
     }
 
@@ -3562,6 +3755,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         headers: { Authorization: `Bearer ${accessToken}` }
       });
       if (res.ok) {
+        archiveCurrentMapToRecents();
         const textContent = await res.text();
         pushHistory();
         if (fileName.endsWith('.json')) {
@@ -3581,18 +3775,12 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         state.selectedId = 'root';
         state.selectedType = 'node';
         saveState(false);
-        centerMap();
+        fitMapToViewport();
         closeDriveModal();
         setSyncStatus(`LOADED: ${fileName}`);
-      } else {
-        const err = await res.json().catch(() => ({}));
-        alert('Unable to load file: ' + (err.error?.message || res.status));
       }
     }
 
-    /**************************************************************
-     * 10. EXPORT ENGINE: SINGLE-PAGE PDF (WITH TITLE, STICKIES & SKETCHES)
-     **************************************************************/
     function toggleExportMenu(e) {
       e.stopPropagation();
       document.getElementById('exportDropdown').classList.toggle('open');
@@ -3609,26 +3797,18 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
       visibleNodes.forEach(n => {
         const { w, h } = measureItem(ctx, n, 'node');
-        minX = Math.min(minX, n.x - w / 2);
-        maxX = Math.max(maxX, n.x + w / 2);
-        minY = Math.min(minY, n.y - h / 2);
-        maxY = Math.max(maxY, n.y + h / 2);
+        minX = Math.min(minX, n.x - w / 2); maxX = Math.max(maxX, n.x + w / 2);
+        minY = Math.min(minY, n.y - h / 2); maxY = Math.max(maxY, n.y + h / 2);
       });
-
       (state.stickies || []).forEach(s => {
         const { w, h } = measureItem(ctx, s, 'sticky');
-        minX = Math.min(minX, s.x - w / 2);
-        maxX = Math.max(maxX, s.x + w / 2);
-        minY = Math.min(minY, s.y - h / 2);
-        maxY = Math.max(maxY, s.y + h / 2);
+        minX = Math.min(minX, s.x - w / 2); maxX = Math.max(maxX, s.x + w / 2);
+        minY = Math.min(minY, s.y - h / 2); maxY = Math.max(maxY, s.y + h / 2);
       });
-
       (state.sketches || []).forEach(sk => {
         const { w, h } = measureItem(ctx, sk, 'sketch');
-        minX = Math.min(minX, sk.x - w / 2);
-        maxX = Math.max(maxX, sk.x + w / 2);
-        minY = Math.min(minY, sk.y - h / 2);
-        maxY = Math.max(maxY, sk.y + h / 2);
+        minX = Math.min(minX, sk.x - w / 2); maxX = Math.max(maxX, sk.x + w / 2);
+        minY = Math.min(minY, sk.y - h / 2); maxY = Math.max(maxY, sk.y + h / 2);
       });
 
       const titleHeaderH = 74;
@@ -3669,14 +3849,11 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
 
       const imgData = offCanvas.toDataURL('image/png', 1.0);
       const { jsPDF } = window.jspdf;
-      const orientation = exportWidth >= exportHeight ? 'landscape' : 'portrait';
-
       const pdf = new jsPDF({
-        orientation,
+        orientation: exportWidth >= exportHeight ? 'landscape' : 'portrait',
         unit: 'pt',
         format: [exportWidth, exportHeight]
       });
-
       pdf.addImage(imgData, 'PNG', 0, 0, exportWidth, exportHeight);
       pdf.save(`${getRootSlug()}-sutramandal.pdf`);
       setSyncStatus('SINGLE-PAGE PDF EXPORTED');
@@ -3721,7 +3898,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
     }
 
     function exportJSON() {
-      downloadFile(JSON.stringify({ mapTitle: state.mapTitle, mapSubtitle: state.mapSubtitle, nodes: state.nodes, stickies: state.stickies, sketches: state.sketches }, null, 2), `${getRootSlug()}.sutramandal.json`, 'application/json');
+      downloadFile(JSON.stringify({ mapTitle: state.mapTitle, mapSubtitle: state.mapSubtitle, layoutMode: state.layoutMode, nodes: state.nodes, stickies: state.stickies, sketches: state.sketches }, null, 2), `${getRootSlug()}.sutramandal.json`, 'application/json');
       setSyncStatus('.JSON EXPORTED');
     }
 
@@ -3730,6 +3907,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
+        archiveCurrentMapToRecents();
         const content = e.target.result;
         pushHistory();
         if (file.name.endsWith('.json')) {
@@ -3749,7 +3927,7 @@ Return ONLY valid JSON without markdown code fences. Document text:\n\n${rawText
         state.driveFileId = null;
         state.driveFileName = file.name.endsWith('.mm') ? file.name : `${getRootSlug()}.mm`;
         saveState(false);
-        centerMap();
+        fitMapToViewport();
         setSyncStatus(`IMPORTED: ${file.name}`);
       };
       reader.readAsText(file);
